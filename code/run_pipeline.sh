@@ -20,8 +20,9 @@
 # Default sequence is the document -> graph pipeline. A couple of steps are NOT
 # in the default and are run explicitly when you want them:
 #   00_scraping.R               network download of source PDFs (--with-scrape)
-#   XX_find_duplicate_pdfs.py   manual dedupe review (has a --delete mode)
-# e.g.  ./code/run_pipeline.sh XX_find_duplicate_pdfs.py
+#
+# The plan-PDF audit and cleanup scripts live in code/audit_plan_pdfs/ and are run
+# interactively from R, not through this script (see code/audit_plan_pdfs/README.md).
 #
 # Dictionary creation is separate (not a pipeline step): the curated dict
 # builders and code/dicts/extract_region_dictionaries.py live in code/dicts/

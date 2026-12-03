@@ -9,5 +9,6 @@ __pycache__/
 .posit/assistant
 .DS_Store
 **/.DS_Store
-output/plan_pdfs_rename_backup_*.csv
+output/audit/plan_pdfs/rename_backup_*.csv
 code/*.html
+output/*.html

@@ -23,7 +23,7 @@ if (!exists("DRY_RUN"))      DRY_RUN <- FALSE
 if (!exists("CLOBBER"))      CLOBBER <- FALSE
 
 dest_dir <- "tijuanabox/core_data/plan_pdfs"
-log_path <- "output/chapter_page_downloads.csv"
+log_path <- "output/downloads/chapter_page_downloads.csv"
 stopifnot(dir.exists(dest_dir), file.exists("url_prefix_map.json"))
 
 # Same logic as sanitize_filename() in 00_scraping.R

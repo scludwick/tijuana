@@ -41,7 +41,7 @@ clean_dir     <- "tijuanabox/core_data/plan_txts_clean"
 extract_dir   <- "tijuanabox/core_data/raw_extracted_networks"
 disambig_dir  <- "tijuanabox/core_data/disambiguated_extracted_networks"
 multiplex_dir <- "tijuanabox/core_data/igraph_objects/multiplex"
-out_csv       <- "output/pipeline_audit.csv"
+out_csv       <- "output/audit/pipeline/pipeline_audit.csv"
 
 list_or_empty <- function(d, pat) {
   if (dir.exists(d)) list.files(d, pattern = pat, full.names = TRUE) else character(0)

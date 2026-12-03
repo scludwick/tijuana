@@ -1,21 +1,21 @@
-# XX_audit_plan_pdfs.R — report-only audit of plan_pdfs/ redundancy.
+# 01_inventory.R — report-only audit of plan_pdfs/ redundancy.
 #
 # Uses file names and byte sizes only (no PDF reading, no hashing). Nothing is
 # moved, renamed or deleted.
 #
-# Outputs (output/):
-#   plan_pdfs_audit_files.csv         one row per file: flags, role, duplicate group
-#   plan_pdfs_audit_pairs.csv         within-Region_Year pairs that look redundant
-#   plan_pdfs_audit_region_years.csv  one row per Region_Year: structural flags
+# Outputs (output/audit/plan_pdfs/):
+#   files.csv         one row per file: flags, role, duplicate group
+#   pairs.csv         within-Region_Year pairs that look redundant
+#   region_years.csv  one row per Region_Year: structural flags
 #
-# Run from the project root:  source("code/XX_audit_plan_pdfs.R")
+# Run from the project root:  source("code/audit_plan_pdfs/01_inventory.R")
 
 library(dplyr)
 library(stringr)
 library(tidyr)
 
 pp_dir  <- "tijuanabox/core_data/plan_pdfs"
-out_dir <- "output"
+out_dir <- "output/audit/plan_pdfs"
 MIN_SECTIONS_FOR_FLAG <- 3   # "several" non-appendix section files next to a complete plan
 
 # --- 1. Inventory -------------------------------------------------------------
@@ -152,11 +152,11 @@ ry <- eff |>
   mutate(n_flags = flag_complete_plus_sections + flag_complete_all_plus_appendices +
            flag_multiple_complete + flag_largest_approx_rest)
 
-# Manual review notes: code/XX_audit_plan_pdfs_reviewed.csv (region_year, flag,
+# Manual review notes: code/audit_plan_pdfs/review_flags.csv (region_year, flag,
 # n_files_reviewed, note, date). A flag counts as reviewed_ok only while the
 # Region_Year still has the same number of files as when it was reviewed;
 # if files are added or removed it reopens as review_stale.
-reviewed_path <- "code/XX_audit_plan_pdfs_reviewed.csv"
+reviewed_path <- "code/audit_plan_pdfs/review_flags.csv"
 reviewed <- if (file.exists(reviewed_path)) {
   read.csv(reviewed_path, stringsAsFactors = FALSE)
 } else {
@@ -186,9 +186,9 @@ ry <- ry |>
 
 # --- 7. Write and summarise ---------------------------------------------------
 write.csv(select(inv, region_year, file, size, role, suggest, same_size_other_ry, odd_chars),
-          file.path(out_dir, "plan_pdfs_audit_files.csv"), row.names = FALSE)
-write.csv(pairs, file.path(out_dir, "plan_pdfs_audit_pairs.csv"), row.names = FALSE)
-write.csv(ry, file.path(out_dir, "plan_pdfs_audit_region_years.csv"), row.names = FALSE)
+          file.path(out_dir, "files.csv"), row.names = FALSE)
+write.csv(pairs, file.path(out_dir, "pairs.csv"), row.names = FALSE)
+write.csv(ry, file.path(out_dir, "region_years.csv"), row.names = FALSE)
 
 message("Files: ", nrow(inv), " in ", n_distinct(inv$region_year), " Region_Years")
 print(count(pairs, pair_type))
