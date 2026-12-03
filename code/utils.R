@@ -137,6 +137,75 @@ build_global_dict <- function(keys = DICT_KEYS) {
             to != from])
 }
 
+# === Disambiguation fixes ===================================================
+# make_disambiguate_safe(): textNet::disambiguate() with match_partial_entity =
+# TRUE builds the mid-name pattern "_<alias>" with no end anchor, so alias "cf"
+# also matches the start of "_cfr" and yields "community_forestryr". This
+# returns a copy of the function whose mid-name pattern requires the alias to
+# end at a concatenator or the end of the string. Built at run time so the
+# installed package is untouched; fails loudly if textNet's source changes.
+make_disambiguate_safe <- function() {
+  src <- deparse(textNet::disambiguate)
+  # textNet dev already anchors the pattern upstream; nothing to patch
+  if (any(grepl("midf <- paste0\\(concatenator, frompartial, \"\\(\\?=\"", src))) {
+    return(textNet::disambiguate)
+  }
+  pat <- "midf <- paste0\\(concatenator, frompartial\\)"
+  if (!any(grepl(pat, src))) {
+    stop("textNet::disambiguate() source changed; midf pattern not found. ",
+         "Re-check make_disambiguate_safe() in code/utils.R.")
+  }
+  src <- sub(pat,
+             "midf <- paste0(concatenator, frompartial, \"(?=\", concatenator, \"|$)\")",
+             src)
+  f <- eval(parse(text = src))
+  environment(f) <- asNamespace("textNet")
+  f
+}
+
+# resolve_dup_from(): customdt has columns to, from, match_partial_entity and
+# optionally `source` ("frontmatter", "intext", "dict"). For an alias (`from`)
+# with several expansions, in order of precedence:
+#   1. a single expansion from the document's own front-matter glossary wins;
+#      the other expansions are discarded (NOT turned into aliases);
+#   2. nested expansions (every `to` is a substring of the longest): the longest
+#      wins and the shorter ones become aliases of it (e.g.
+#      Department_of_X vs California_Department_of_X);
+#   3. conflicting expansions (e.g. CWA = California_Waterfowl_Association vs
+#      Clean_Water_Act): the alias is dropped, so unrelated entities are not
+#      merged.
+resolve_dup_from <- function(customdt) {
+  if (!"source" %in% names(customdt)) customdt$source <- NA_character_
+  customdt <- unique(customdt, by = c("from", "to"))
+  dup <- customdt[, .N, by = from][N > 1L, from]
+  if (length(dup) == 0L) return(customdt)
+
+  is_nested <- function(tos) {
+    best <- tos[which.max(nchar(tos))]
+    all(vapply(tos, function(t) grepl(t, best, fixed = TRUE), logical(1)))
+  }
+
+  keep_rows <- customdt[!(from %in% dup)]
+  resolved <- data.table::rbindlist(lapply(dup, function(f) {
+    grp <- customdt[from == f]
+    fm  <- grp[!is.na(source) & source == "frontmatter", to]
+    if (length(fm) == 1L) {
+      return(data.table::data.table(to = fm, from = f,
+                                    match_partial_entity = TRUE,
+                                    source = "frontmatter"))
+    }
+    tos <- if (length(fm) > 1L) fm else grp$to
+    if (!is_nested(tos)) return(NULL)
+    best <- tos[which.max(nchar(tos))]
+    data.table::data.table(to = best, from = c(f, setdiff(tos, best)),
+                           match_partial_entity = TRUE, source = NA_character_)
+  }))
+  out <- rbind(keep_rows, resolved, fill = TRUE)
+  # an expansion promoted to alias must not clash with an existing alias
+  out <- unique(out, by = "from")
+  out[, source := NULL][]
+}
+
 # === Acronym mining =========================================================
 # One deterministic acronym miner used by BOTH the parse step (its `name`
 # column enriches the entity ruler) and the disambiguation step (its
@@ -189,14 +258,24 @@ mine_intext_acronyms <- function(text_list) {
     if (length(txt) == 0L) return(.empty_acronyms())
     out <- tryCatch(textNet::find_intext_acronyms(txt),
                     error = function(e) {
-                      warning("find_intext_acronyms failed: ",
-                              conditionMessage(e)); .empty_acronyms() })
+                      # textNet's find_intext_acronyms() errors with
+                      # "subscript out of bounds" when no text segment has a
+                      # usable "( ... )" pair (no parentheses, or only nested
+                      # ones). That means "no acronyms found", not a failure.
+                      if (!identical(conditionMessage(e), "subscript out of bounds")) {
+                        warning("find_intext_acronyms failed: ",
+                                conditionMessage(e))
+                      }
+                      .empty_acronyms() })
     if (is.null(out) || nrow(out) == 0L) .empty_acronyms() else out
   }), fill = TRUE)
 }
 
 combine_acronyms <- function(fm, il) {
   if (nrow(fm) == 0L && nrow(il) == 0L) return(.empty_acronyms())
+  # Tag provenance so disambiguation can prefer a document's own glossary
+  if (nrow(fm) > 0L) fm <- data.table::copy(fm)[, source := "frontmatter"]
+  if (nrow(il) > 0L) il <- data.table::copy(il)[, source := "intext"]
   mined <- unique(rbind(fm, il, fill = TRUE), by = "acronym")  # front-matter wins
   mined$name    <- textNet::clean_entities(mined$name)
   mined$acronym <- textNet::clean_entities(mined$acronym)
@@ -213,3 +292,15 @@ mine_acronyms <- function(clean_files = character(0), rawpg_files = character(0)
 # === Atomic writes ==========================================================
 # atomic_write() / atomic_saveRDS() are defined in code/_config.R (sourced
 # at the top of this file).
+
+# Normalized document stem for duplicate detection: URL-decode, drop the file
+# extension, lowercase, and collapse every run of non-alphanumerics to "_".
+# "Region_02_2019_Appendix%20I%20-%20List.pdf" and
+# "Region_02_2019_Appendix_I_-_List.pdf" both map to "region_02_2019_appendix_i_list".
+normalize_doc_stem <- function(x) {
+  b <- vapply(basename(x), function(s) tryCatch(utils::URLdecode(s), error = function(e) s),
+              character(1), USE.NAMES = FALSE)
+  b <- sub("\\.(parquet|pdf|txt)$", "", b, ignore.case = TRUE)
+  b <- tolower(gsub("[^A-Za-z0-9]+", "_", b))
+  gsub("^_+|_+$", "", b)
+}

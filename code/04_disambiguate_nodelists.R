@@ -78,6 +78,10 @@ if (length(todo_idx) == 0L) {
   message("Nothing to do; all disambiguated extracts already present.")
 }
 
+# textNet::disambiguate() with a patched mid-name pattern that requires the
+# alias to end at a token boundary (fixes "40_CFR" -> "40_community_forestryr").
+disambiguate_safe <- make_disambiguate_safe()
+
 # === Global alias -> canonical dictionary (built once) ===
 # Only dictionary rows that link an alias to a *different* canonical
 # contribute; single-name rows and self-mappings are filtered inside
@@ -116,38 +120,51 @@ mine_acronyms_for_ry <- function(ry) {
 # === Build per-Region_Year customdt + resolve duplicate `from` keys ===
 # Stack mined acronyms (to = long form, from = acronym) under global_dict
 # (to = canonical, from = alias), drop duplicates, and resolve any `from`
-# that maps to more than one `to` (longest `to` wins as canonical; the
-# losing `to` values become aliases of the winner). All rows use
+# that maps to more than one `to` via resolve_dup_from() (utils.R): the
+# document's own front-matter expansion wins, nested expansions keep the
+# longest, and conflicting expansions drop the alias. All rows use
 # match_partial_entity = TRUE (the per-GSP nicknames source that needed
 # FALSE is not used here).
 build_customdt_for_ry <- function(ry) {
   acron <- mine_acronyms_for_ry(ry)
   if (nrow(acron) > 0L) setnames(acron, c("name", "acronym"), c("to", "from"))
   else acron <- data.table(to = character(0), from = character(0))
+  if (!"source" %in% names(acron)) acron$source <- character(nrow(acron))
 
-  customdt <- unique(rbind(acron, global_dict, fill = TRUE))
+  customdt <- unique(rbind(acron, copy(global_dict)[, source := "dict"], fill = TRUE))
   customdt <- customdt[!is.na(to) & !is.na(from) &
                        nchar(to) > 0 & nchar(from) > 0 & to != from]
   customdt$match_partial_entity <- TRUE
 
-  fromgroups <- table(customdt$from)
-  fromgroups <- fromgroups[fromgroups > 1]
-  if (length(fromgroups) > 0L) {
-    for (k in seq_along(fromgroups)) {
-      dup_from <- names(fromgroups)[k]
-      tos      <- customdt[from == dup_from]$to
-      keepto   <- tos[order(-nchar(tos))][1]   # longest (most specific) wins
-      makefrom <- setdiff(tos, keepto)
-      customdt <- customdt[!(from %in% dup_from)]
-      customdt <- rbind(customdt, list(keepto, dup_from, TRUE))
-      for (mf in makefrom) {
-        if (!is.na(mf) && nzchar(mf) && !(mf %in% customdt$from)) {
-          customdt <- rbind(customdt, list(keepto, mf, TRUE))
-        }
-      }
-    }
+  # Nested expansions: longest wins. Conflicting expansions: alias dropped
+  # (see resolve_dup_from() in utils.R).
+  resolve_dup_from(customdt)
+}
+
+# prefilter_customdt(): drop alias rows that cannot fire on this extract.
+# disambiguate() cost scales with (#aliases x #entities), and the statewide GSA
+# dictionary adds hundreds of aliases that never occur in a given Region_Year.
+# An alias is kept if its `from` is a (case-insensitive, fixed) substring of any
+# entity name. To preserve chained rewrites (alias A -> X, where X contains alias
+# B), the `to` of each kept row is added to the searchable text and the filter is
+# repeated until no new rows are kept.
+prefilter_customdt <- function(customdt, edgenodelist) {
+  hay <- unique(c(edgenodelist$nodelist$entity_name,
+                  edgenodelist$edgelist$source,
+                  edgenodelist$edgelist$target))
+  hay <- tolower(hay[!is.na(hay)])
+  from_lc <- tolower(customdt$from)
+  to_lc   <- tolower(customdt$to)
+  keep <- rep(FALSE, nrow(customdt))
+  repeat {
+    text <- paste(hay, collapse = "\n")
+    hit  <- !keep & vapply(from_lc, grepl, logical(1), x = text, fixed = TRUE,
+                           USE.NAMES = FALSE)
+    if (!any(hit)) break
+    keep <- keep | hit
+    hay  <- unique(c(hay, to_lc[hit]))
   }
-  customdt
+  customdt[keep]
 }
 
 # === Apply disambiguation ===
@@ -171,7 +188,12 @@ for (m in todo_idx) {
     edgenodelist$edgelist$target      <- clean_entities(edgenodelist$edgelist$target)
     edgenodelist$nodelist$entity_name <- clean_entities(edgenodelist$nodelist$entity_name)
 
-    edgenodelist <- disambiguate(
+    n_before <- nrow(customdt)
+    customdt <- prefilter_customdt(customdt, edgenodelist)
+    message(sprintf("  customdt: %d of %d alias row(s) applicable",
+                    nrow(customdt), n_before))
+
+    edgenodelist <- disambiguate_safe(
       from                 = as.list(customdt$from),
       to                   = as.list(customdt$to),
       match_partial_entity = customdt$match_partial_entity,

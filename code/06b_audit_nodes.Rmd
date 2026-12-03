@@ -1,0 +1,452 @@
+---
+title: "Node-name audit and acronym-expansion bug (steps 04/05)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  net_dir: "tijuanabox/core_data/igraph_objects/uniplex"
+  out_dir: "tijuanabox/core_data/node_audit"
+  spot_n: 200
+  seed: 4187
+---
+
+```{r setup, message=FALSE, warning=FALSE} 
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+# Knitting from RStudio uses the Rmd's folder (code/) as the working directory;
+# the pipeline paths are relative to the repo root, so move there.
+repo_root <- if (basename(normalizePath(getwd())) == "code") dirname(normalizePath(getwd())) else getwd()
+knitr::opts_knit$set(root.dir = repo_root)
+setwd(repo_root)
+library(igraph)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(stringi)
+library(data.table)
+library(knitr)
+dir.create(params$out_dir, recursive = TRUE, showWarnings = FALSE)
+set.seed(params$seed)
+```
+
+# Purpose
+
+Entity extraction (spaCy via textNet, step 03) and disambiguation (step 04)
+leave some vertices in the networks that are not sensible entities, or whose
+names were damaged after extraction. This document
+
+1. inventories every vertex in the uniplex networks,
+2. flags suspect names with transparent rules,
+3. diagnoses the acronym-expansion bug in `04_disambiguate_nodelists.R`
+   (e.g. `40_CFR` -> `40_community_forestryr`) and tests a fix,
+4. writes review CSVs so every flagged node (plus a random sample of unflagged
+   nodes) can be given an explicit keep / drop / rename decision.
+
+Accented letters (n with tilde, acute vowels, etc.) are **kept**: they occur in
+Spanish-named places and tribes (`los_peñasquitos`, `rey_band_of_luiseño_indians`).
+Only characters that look like extraction or font damage are flagged.
+
+```{r load}
+net_files <- list.files(params$net_dir, pattern = "\\.RDS$", full.names = TRUE,
+                        ignore.case = TRUE)
+stopifnot(length(net_files) > 0)
+
+# Keep ALL vertices (including isolates) so the audit covers the whole nodelist
+nodes <- rbindlist(lapply(net_files, function(f) {
+  g <- readRDS(f)
+  va <- vertex_attr(g)
+  data.table(
+    net  = tools::file_path_sans_ext(basename(f)),
+    name = va$name,
+    type = if (is.null(va$entity_type)) NA_character_ else va$entity_type,
+    raw  = if (is.null(va$raw_entity_name)) NA_character_ else va$raw_entity_name,
+    app  = if (is.null(va$num_appearances)) NA_real_ else va$num_appearances,
+    deg  = degree(g))
+}))
+
+# One row per unique canonical name
+u <- nodes[, .(n_nets = uniqueN(net),
+               type   = first(type),
+               raw    = first(raw),
+               app    = sum(app, na.rm = TRUE),
+               maxdeg = max(deg)), by = name] |>
+  as_tibble()
+
+tibble(networks = length(net_files), node_instances = nrow(nodes),
+       unique_names = nrow(u)) |> kable()
+```
+
+# 1. Flag rules
+
+Each rule is a column in the review file, so reviewers can see why a node was
+flagged. Thresholds and word lists are at the top of the chunk and meant to be
+edited.
+
+```{r rules}
+STOP_WORDS <- c("the", "a", "an", "and", "of", "in", "for", "to", "from", "by",
+                "on", "at", "or", "with", "as", "is", "that", "this")
+REF_PREFIX <- "^(figure|table|page|appendix|chapter|section|exhibit|attachment)_"
+GENERIC    <- c("california", "region", "state", "district", "county", "city",
+                "plan", "project", "authority", "agency", "basin", "watershed",
+                "valley", "river", "lake", "delta", "federal", "tribal",
+                "tribes", "subregion", "workgroup", "watermaster", "program",
+                "board", "committee", "department", "management", "water")
+# Accented letters to keep (Spanish-named places / tribes)
+KEEP_ACCENTS <- "áéíóúüñšÁÉÍÓÚÜÑŠ"   # š: Washoe (wašiw)
+# Suspicious: anything outside a-z 0-9 _ and the kept accents
+BAD_CHAR_RE <- paste0("[^a-z0-9_", KEEP_ACCENTS, "]")
+
+tok <- function(x) strsplit(x, "_", fixed = TRUE)
+
+u <- u |>
+  mutate(
+    ntok  = lengths(tok(name)),
+    first_tok = vapply(tok(name), `[`, "", 1),
+    last_tok  = vapply(tok(name), \(x) x[length(x)], ""),
+    f_stop_edge = first_tok %in% STOP_WORDS | last_tok %in% STOP_WORDS,
+    # document-structure references (figure_3, section_a): auto-drop candidates
+    f_ref       = str_detect(name, REF_PREFIX),
+    # "<word>_<number>" (tank_9, avenue_52): often fragments, but proposition_50
+    # is a real law, so these go to manual review rather than auto-drop
+    f_name_num  = str_detect(name, "^[a-z]+_[0-9]+$") & !f_ref,
+    # decomposed accents (e + combining mark) are fixable by NFC normalisation
+    f_nfc       = name != stri_trans_nfc(name),
+    f_ligature  = str_detect(name, "[\u0132-\u0133\ufb00-\ufb06]"),
+    f_badchar   = str_detect(stri_trans_nfc(stri_trans_general(name, "Any-NFKC")),
+                             BAD_CHAR_RE),
+    f_short     = nchar(name) <= 3,
+    f_generic   = ntok == 1 & name %in% GENERIC,
+    # lone letter inside or at the end of the name (leading "a_" is already
+    # covered by f_stop_edge)
+    f_lone_letter = str_detect(name, "_[a-z](_|$)"),
+    f_long      = ntok >= 8,
+    f_dictpattern_generic = type %in% c("DICT", "PATTERN") & ntok <= 2 & n_nets >= 5
+  )
+
+u |>
+  summarise(across(starts_with("f_"), sum)) |>
+  pivot_longer(everything(), names_to = "flag", values_to = "n_names") |>
+  kable()
+```
+
+Character inventory of names after normalisation (accents in `KEEP_ACCENTS` are
+retained; the rest are flagged):
+
+```{r chars}
+chars <- unlist(strsplit(paste(unique(u$name), collapse = ""), ""))
+tb <- table(chars[str_detect(chars, "[^a-z0-9_]")])
+tibble(char = names(tb), codepoint = sprintf("U+%04X", vapply(names(tb), utf8ToInt, 1L)),
+       n = as.integer(tb), kept = str_detect(names(tb), paste0("[", KEEP_ACCENTS, "]"))) |>
+  arrange(desc(n)) |> kable()
+```
+
+Encoding repairs applied in the suggested names: NFC normalisation (re-composes
+`n` + combining tilde into a single `ñ`) and NFKC for ligatures (`ﬁ` -> `fi`,
+`ﬂ` -> `fl`). `õ`/`Õ` is not a Spanish letter and appears in places like
+`city_of_õ_protection_and_improvement` and `õ_littlejohns`; it looks like a
+bullet or glyph mis-decoded from the PDF, so it is flagged for review rather
+than repaired automatically.
+
+```{r fix-encoding}
+fix_encoding <- function(x) {
+  x <- stri_trans_nfc(stri_trans_general(x, "Any-NFKC"))
+  stri_trans_nfc(x)
+}
+u <- u |> mutate(name_enc_fixed = fix_encoding(name))
+u |> filter(f_nfc | f_ligature | f_badchar) |>
+  select(name, name_enc_fixed, raw) |> head(25) |> kable()
+```
+
+# 2. The acronym-expansion bug in step 04
+
+## What goes wrong
+
+Examples from the current networks (name vs. the pre-disambiguation
+`raw_entity_name`):
+
+| raw | name after step 04 |
+|---|---|
+| `40_CFR` | `40_community_forestryr` |
+| `State_CEQA_Guidelines` | `state_council_on_environmental_qualitya_guidelines` |
+| `Chapter_11_SECURE_Water_Act` | `chapter_11_securities_and_exchange_commissionure_water_act` |
+| `CABY_IRWMP` | `caby_integrated_regional_water_managementp` |
+
+In every case an alias (`CF`, `CEQ`, `SEC`, `IRWM`) matched the **front of a
+longer token** (`CFR`, `CEQA`, `SECURE`, `IRWMP`), was replaced by its
+expansion, and the remainder of the token was left glued on.
+
+## Root cause
+
+`textNet::disambiguate()` with `match_partial_entity = TRUE` (set for every row
+in `build_customdt_for_ry()`) builds three regexes per alias:
+
+```
+^alias_     beginning of the name   (anchored at both ends: ok)
+_alias      middle / end of name    (NO trailing anchor)   <-- bug
+^alias$     the whole name          (ok)
+```
+
+The middle pattern is `paste0(concatenator, frompartial)`, i.e. `_cf`, which
+matches `_cfr`, `_cfs`, `_cfa`, etc. Any short alias is therefore a prefix
+match against every token that starts with the same letters. The alias source
+is unaffected: both the curated dictionaries and the acronyms mined per
+Region_Year feed the same call.
+
+Reproduction using the real function:
+
+```{r repro}
+toy <- function(fun) {
+  ex <- list(
+    edgelist = data.table(source = c("x_40_cfr", "a_cf_b", "cf"),
+                          target = c("b", "c", "d"), doc_sent_verb = 1, edge = 1),
+    nodelist = data.table(entity_name = c("x_40_cfr", "a_cf_b", "cf", "b", "c", "d"),
+                          entity_type = "LAW", num_appearances = 1))
+  r <- suppressWarnings(fun(textnet_extract = ex, from = list("cf"),
+                            to = list("community_forestry"),
+                            match_partial_entity = TRUE))
+  r$nodelist$entity_name
+}
+tibble(input  = c("x_40_cfr", "a_cf_b", "cf"),
+       current = toy(textNet::disambiguate)[1:3]) |> kable()
+```
+
+## Proposed fix 1: anchor the middle pattern
+
+`textNet` is an installed package, so the cleanest in-repo fix is a patched copy
+made at run time (no edit to the package). The only change is a lookahead so the
+alias must end at a token boundary:
+
+```{r patched}
+make_disambiguate_safe <- function() {
+  src <- deparse(textNet::disambiguate)
+  pat <- "midf <- paste0\\(concatenator, frompartial\\)"
+  stopifnot(any(grepl(pat, src)))   # fail loudly if textNet changes
+  src <- sub(pat,
+             "midf <- paste0(concatenator, frompartial, \"(?=\", concatenator, \"|$)\")",
+             src)
+  f <- eval(parse(text = src))
+  environment(f) <- asNamespace("textNet")
+  f
+}
+disambiguate_safe <- make_disambiguate_safe()
+
+tibble(input   = c("x_40_cfr", "a_cf_b", "cf"),
+       current = toy(textNet::disambiguate)[1:3],
+       patched = toy(disambiguate_safe)[1:3]) |> kable()
+```
+
+To adopt it, add `make_disambiguate_safe()` to `code/utils.R` and call
+`disambiguate_safe(...)` in `04_disambiguate_nodelists.R` (line ~174) in place of
+`disambiguate(...)`. Nodes must be re-disambiguated (`CLOBBER=1`) and 05 rerun.
+
+## Second, related problem: losing expansions become aliases
+
+In `build_customdt_for_ry()`, when one acronym has several expansions the
+longest wins, and **each losing expansion is added as an alias of the winner**.
+That merges different entities. Example: `CWA` mined as both
+`California_Waterfowl_Association` and `Clean_Water_Act`; the longer one wins
+and `Clean_Water_Act` becomes an alias of it, which is why
+`Section_319_of_the_Clean_Water_Act` ended up as
+`section_319_of_the_california_waterfowl_association`.
+
+The curated dictionaries also contain acronyms with multiple expansions. Many
+are benign (`CDFW` -> with or without "California_"), but they show how the rule
+works:
+
+```{r dupfrom}
+suppressMessages(source("code/utils.R"))
+gd <- build_global_dict()
+dup_from <- gd[, if (uniqueN(to) > 1) .SD, by = from]
+dup_from <- dup_from[, .(n_expansions = .N,
+                         expansions = paste(to, collapse = " | ")), by = from]
+cat(nrow(dup_from), "aliases in the curated dictionaries map to more than one expansion\n")
+dup_from |> arrange(desc(n_expansions)) |> head(15) |> kable()
+fwrite(dup_from, file.path(params$out_dir, "dict_ambiguous_aliases.csv"))
+```
+
+**Fix 2 (implemented as `resolve_dup_from()` in `code/utils.R`, called from
+`build_customdt_for_ry()` in step 04).** When an alias has several expansions, the
+losers are no longer aliased to the winner. Precedence:
+
+1. the expansion from the document's own front-matter glossary wins, and the
+   others are discarded;
+2. otherwise, if the expansions are nested (`Department_of_X` vs
+   `California_Department_of_X`), the longest wins and the shorter ones become
+   aliases of it;
+3. otherwise the alias is dropped for that Region_Year (an unexpanded alias is
+   safer than merging unrelated entities).
+
+## How widespread is it?
+
+Detection works from the data alone: for each node, look at the tokens of the
+raw entity name that are missing from the final name, and ask whether a final
+token looks like `<known word> + <tail of that raw token>`. "Known word" means
+the token occurs on its own in at least 3 names, and the glued token itself
+never appears in any pre-disambiguation (`raw_entity_name`) name, i.e. it is not
+a real word and could only have been created by step 04.
+
+```{r glue-detect}
+pairs <- unique(nodes[!is.na(raw), .(name, raw)]) |> as_tibble()
+
+word_n <- table(unlist(lapply(unique(u$name), \(x) unique(tok(x)[[1]]))))
+vocab  <- names(word_n[word_n >= 3])
+# Tokens that occur in the *pre-disambiguation* names are real words / acronyms;
+# glued tokens (e.g. "managementp") only ever come from step 04
+raw_vocab <- unique(unlist(tok(tolower(unique(nodes$raw[!is.na(nodes$raw)])))))
+
+detect_glue <- function(name, raw) {
+  nt <- tok(name)[[1]]
+  rt <- tok(raw)[[1]]
+  rt <- rt[grepl("^[A-Za-z]{3,8}$", rt)]
+  for (t in rt) {
+    tl <- tolower(t)
+    if (tl %in% nt || tl == "the") next
+    for (w in nt[nchar(nt) >= 5 & !(nt %in% raw_vocab)]) {
+      for (k in 2:(nchar(tl) - 1)) {
+        s <- substr(tl, k + 1, nchar(tl))
+        if (endsWith(w, s) && nchar(w) > nchar(s) &&
+            substr(w, 1, nchar(w) - nchar(s)) %in% vocab) {
+          return(c(raw_token = t, alias = substr(tl, 1, k), glued = w))
+        }
+      }
+    }
+  }
+  c(raw_token = NA_character_, alias = NA_character_, glued = NA_character_)
+}
+
+glue_hits <- cbind(pairs, as.data.frame(t(mapply(detect_glue, pairs$name, pairs$raw)))) |>
+  as_tibble() |>
+  filter(!is.na(raw_token)) |>
+  mutate(suggested_name = tolower(str_remove(raw, "^(the|The|THE)_")))
+
+cat(nrow(glue_hits), "node names carry a glued-token signature\n")
+glue_hits |> count(alias, sort = TRUE) |> head(15) |> kable(caption = "Aliases responsible (prefix that matched a longer token)")
+glue_hits |> slice_sample(n = 15) |>
+  select(name, raw, raw_token, alias, glued) |> kable()
+fwrite(glue_hits, file.path(params$out_dir, "acronym_glue_cases.csv"))
+```
+
+The detector is heuristic: it will miss cases where the glued token happens to
+be a real word or where the leftover is one letter that spells a word. Treat the
+count as a lower bound. After applying fix 1, the same detector should return
+~0 rows; rerunning it is the acceptance test.
+
+Names whose expansion replaced the raw entity with something that shares few
+words with it (the fix-2 failure mode) can be screened by token overlap:
+
+```{r overlap}
+stop_re <- paste0("^(", paste(STOP_WORDS, collapse = "|"), ")$")
+overlap <- pairs |>
+  mutate(
+    raw_t = lapply(tok(tolower(raw)), \(x) x[!grepl(stop_re, x)]),
+    nm_t  = tok(name),
+    n_raw = lengths(raw_t),
+    share = mapply(\(r, n) if (length(r)) mean(r %in% n) else NA_real_, raw_t, nm_t),
+    has_caps = str_detect(raw, "(^|_)[A-Z]{2,}")) |>
+  filter(n_raw >= 3, share < 0.5, !has_caps)
+cat(nrow(overlap), "multi-word names with <50% word overlap with the raw name and no acronym in the raw\n")
+overlap |> head(15) |> select(name, raw, share) |> kable()
+```
+
+# 3. Review files
+
+Scoring: each flag contributes a weight; rarity (`n_nets == 1`) adds a point,
+because one-off names are the likeliest extraction noise. `priority` multiplies
+the score by log(1 + max degree) so flagged nodes that sit in many edges are
+reviewed first.
+
+```{r score}
+W <- c(f_stop_edge = 3, f_ref = 3, f_name_num = 1, f_badchar = 3, f_ligature = 2, f_nfc = 2,
+       f_short = 1, f_generic = 2, f_lone_letter = 1, f_long = 1,
+       f_dictpattern_generic = 1, f_glue = 4, f_lowoverlap = 2)
+
+u <- u |>
+  mutate(f_glue = name %in% glue_hits$name,
+         f_lowoverlap = name %in% overlap$name)
+
+flag_cols <- names(W)
+strip_stop_edges <- function(x) {
+  vapply(tok(x), function(t) {
+    while (length(t) > 1 && t[1] %in% STOP_WORDS) t <- t[-1]
+    while (length(t) > 1 && t[length(t)] %in% STOP_WORDS) t <- t[-length(t)]
+    paste(t, collapse = "_")
+  }, "")
+}
+
+base_score <- as.numeric(as.matrix(u[flag_cols]) %*% W[flag_cols])
+
+u <- u |>
+  mutate(
+    score = base_score + (n_nets == 1 & base_score > 0),
+    priority = round(score * log1p(maxdeg), 2),
+    flags = apply(u[flag_cols], 1, \(r) paste(flag_cols[r], collapse = ";")),
+    suggested_name = case_when(
+      f_glue ~ glue_hits$suggested_name[match(name, glue_hits$name)],
+      (f_nfc | f_ligature) & !f_badchar ~ name_enc_fixed,
+      f_stop_edge & ntok > 3 ~ strip_stop_edges(name),
+      TRUE ~ NA_character_),
+    suggested_action = case_when(
+      f_ref | (f_stop_edge & ntok <= 3) ~ "drop",
+      f_glue ~ "rename",
+      (f_nfc | f_ligature) & !f_badchar ~ "rename",
+      score > 0 ~ "review",
+      TRUE ~ "keep"))
+
+review <- u |>
+  filter(score > 0) |>
+  arrange(desc(priority), desc(score)) |>
+  transmute(name, suggested_action, suggested_name, flags, score, priority,
+            type, raw, n_nets, app, maxdeg,
+            decision = "", new_name = "", notes = "")
+
+cat(nrow(review), "of", nrow(u), "unique names flagged\n")
+review |> count(suggested_action) |> kable()
+fwrite(review, file.path(params$out_dir, "node_review.csv"))
+```
+
+Files written to `r params$out_dir`:
+
+| file | purpose |
+|---|---|
+| `node_review.csv` | all flagged unique names, highest priority first. Fill `decision` (keep / drop / rename) and `new_name`. `suggested_*` columns are only suggestions |
+| `node_spotcheck.csv` | random sample of *unflagged* names, to estimate how many errors the rules miss |
+| `acronym_glue_cases.csv` | nodes damaged by the partial-match bug, with the responsible alias |
+| `dict_ambiguous_aliases.csv` | curated-dictionary aliases with more than one expansion |
+| `node_cleaning_dict.csv` | `name, action, new_name` rows pre-filled for the auto-actionable cases (apply in step 05 once reviewed) |
+
+```{r spot}
+spot <- u |>
+  filter(score == 0) |>
+  slice_sample(n = params$spot_n) |>
+  transmute(name, type, raw, n_nets, app, maxdeg,
+            decision = "", new_name = "", notes = "")
+fwrite(spot, file.path(params$out_dir, "node_spotcheck.csv"))
+spot |> head(10) |> kable()
+```
+
+Once the spot check is filled in, the share marked `drop` or `rename` is a rough
+estimate of the error rate among unflagged nodes (with a binomial confidence
+interval from `binom.test(k, n)`).
+
+```{r cleaning-dict}
+cleaning_dict <- review |>
+  filter(suggested_action %in% c("drop", "rename")) |>
+  transmute(name, action = suggested_action, new_name = suggested_name)
+fwrite(cleaning_dict, file.path(params$out_dir, "node_cleaning_dict.csv"))
+```
+
+# 4. Suggested workflow
+
+1. Apply fix 1 (and decide on fix 2) in step 04, rerun with `CLOBBER=1`, then
+   rerun 05 and this document. `acronym_glue_cases.csv` should shrink to ~0.
+2. Review `node_review.csv` from the top; record decisions in `decision` and
+   `new_name`. Then fill and score the spot check.
+3. Save final decisions as a `name -> action / new_name` dictionary in
+   `code/dicts/` and apply it in step 05 before building graphs, so cleaning
+   survives re-extraction.
+4. Rerun the descriptives and compare node/edge counts before and after.
+
+```{r session}
+sessionInfo()
+```

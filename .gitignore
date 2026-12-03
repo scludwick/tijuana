@@ -6,3 +6,8 @@ tijuana.Rproj
 tijuanabox
 __pycache__/
 *.pyc
+.posit/assistant
+.DS_Store
+**/.DS_Store
+output/plan_pdfs_rename_backup_*.csv
+code/*.html

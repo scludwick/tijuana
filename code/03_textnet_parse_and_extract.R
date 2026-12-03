@@ -139,6 +139,21 @@ parsed <- textNet::parse_text_trf(
 # parsed in THIS run (parse_fileloc), not everything in parsed_files/, so a
 # TESTING run stays bounded and stale leftovers never leak into the extract.
 parsed_files <- parse_fileloc[file.exists(parse_fileloc)]
+
+# Dedup guard: two files in the same Region_Year whose normalized stems match
+# (e.g. "...Appendix%20A.pdf" vs "...Appendix_A.pdf") are the same document and
+# would be double-counted when row-bound. Keep one, preferring the name with no
+# URL-encoding artifacts ('%'), then the first alphabetically.
+dup_key    <- paste(region_year_key(parsed_files), normalize_doc_stem(parsed_files), sep = "|")
+keep_order <- order(grepl("%", basename(parsed_files), fixed = TRUE), basename(parsed_files))
+is_dup     <- logical(length(parsed_files))
+is_dup[keep_order] <- duplicated(dup_key[keep_order])
+if (any(is_dup)) {
+  message(sum(is_dup), " duplicate-stem file(s) dropped before extraction:\n",
+          paste0("  ", basename(parsed_files)[is_dup], collapse = "\n"))
+  parsed_files <- parsed_files[!is_dup]
+}
+
 parsed     <- lapply(parsed_files, textNet::read_parsed_trf)
 group_keys <- region_year_key(parsed_files)
 

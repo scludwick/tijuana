@@ -28,14 +28,16 @@ loaders, etc.) — both sourced, not run, so they carry no number.
 
 | Script | Language | Description |
 |--------|----------|-------------|
-| `00_scraping.R` | R | Downloads IRWM plan PDFs from URLs in `planlinks.csv` into `tijuanabox/core_data/plan_pdfs/` with Region_Year filename prefixes. Filenames are sanitized (spaces → underscores) at download time. |
+| `00_scraping.R` | R | Downloads IRWM plan PDFs from URLs in `planlinks.csv` into `tijuanabox/core_data/plan_pdfs/` with Region_Year filename prefixes. New downloads are sanitized (URL-decoded, spaces → underscores) at download time; older downloads and manually added PDFs may carry URL-encoded names (`%20`, `+`, `%28`/`%29`) — see "Duplicate PDFs (twins)" below. |
 | `01_pdftotext.py` | Python | Converts PDFs in `plan_pdfs/` to two artifacts: a TSV (`page\ttext`) in `plan_txts_raw/`, and a **newline-preserved per-page parquet** (`page`, `raw_text`) in `plan_txts_raw_pages/`. The latter mirrors kings step1's raw-pages artifact and feeds the disambiguation step's front-matter acronym parser, which needs the original "ACR    Long Form" column layout. Poppler `pdftotext` CLI with tesseract OCR fallback. A normal rerun backfills `plan_txts_raw_pages/` for PDFs converted before this artifact existed. |
 | `02_cleaningtxt.py` | Python | Filters non-prose pages (maps, figures, tables, TOCs) from the raw TSVs via density heuristics (punctuation, numeric, whitespace, length). Outputs cleaned parquet files to `plan_txts_clean/`; row count is preserved so pages still align with the source PDF. |
 | `03_textnet_parse_and_extract.R` | R | Loads cleaned parquet text, builds a spaCy entity ruler from all six dictionaries in `code/dicts/` (via the schema-aware loader in `utils.R`) **plus deterministically doc-mined acronym full-names** (front-matter glossaries + in-text parentheticals, via `mine_acronyms()`), plus any optional per-Region_Year JSON dicts, runs spaCy `en_core_web_trf` via textNet, groups parsed output by Region_Year, and extracts entity co-occurrence networks. Outputs one RDS per Region_Year to `raw_extracted_networks/` plus a combined `raw_extracts.RDS`. Requires the `spacy-env` conda env. |
 | `04_disambiguate_nodelists.R` | R | **Disambiguation pass** (mirrors kings step4). For each Region_Year, builds an alias→canonical map by stacking (1) doc-mined acronyms — the shared `mine_acronyms()` helper (`find_intext_acronyms()` on the clean text + `extract_front_matter_acronyms()` on the raw pages), the same code that enriches the parse step's ruler — pooled across the Region_Year's PDFs, and (2) the alias links from all six dictionaries. Resolves duplicate keys (longest canonical wins), normalizes surfaces via `clean_entities()`, snapshots the pre-disambig name as `raw_entity_name`, then runs `textNet::disambiguate()`. Outputs to `disambiguated_extracted_networks/` plus a combined `disambiguated_extracts.RDS`. |
 | `05_build_igraphs.R` | R | Builds igraph objects from the disambiguated extracts (port of kings step5). Per Region_Year writes a **multiplex** directed graph (one edge per SVO triple, verb attributes preserved) and a **uniplex** weighted graph (parallel edges collapsed, `weight` = count). Drops NA-endpoint edges and <2-letter names; keeps all nodes (no-edge nodes become isolates). Outputs to `igraph_objects/multiplex/` and `igraph_objects/uniplex/`. |
 | `06_audit_pipeline.R` | R | Per-Region_Year retention audit (port of kings audit). Per-PDF stages (PDF pages, clean rows/non-blank) are aggregated up to Region_Year; extract/disambig/graph stages are per Region_Year. Writes `output/pipeline_audit.csv`. Optional QA — run any time after the extract step. |
-| `XX_find_duplicate_pdfs.py` | Python | **Side utility, not a pipeline stage.** Detects duplicate PDFs within the same Region_Year by MD5 hash; writes a report to `tijuanabox/core_data/duplicate_pdfs.csv`. Run with `--delete` to remove duplicates after manual review (typically right after `00_scraping.R`). |
+| `XX_find_duplicate_pdfs.py` | Python | **Side utility, not a pipeline stage.** Detects duplicate PDFs within the same Region_Year by MD5 hash; writes a report to `tijuanabox/core_data/duplicate_pdfs.csv`. Run with `--delete` to remove duplicates after manual review (typically right after `00_scraping.R`). It does not catch URL-encoding twins; use `XX_remove_twin_pdfs.R` for those. |
+| `XX_remove_twin_pdfs.R` | R | **Side utility, not a pipeline stage.** Finds "twin" PDFs whose names differ only by URL-encoding or punctuation (`%20`, `+`, `-`, `_`), confirms they are byte-identical by MD5, and quarantines the non-kept copy plus its derived files (see below). Run from the repo root; `DRY_RUN` / `DELETE` flags at the top. |
+| `XX_quarantine_gba_irwmp.R` | R | One-off record of the Region_08_2007 GBA-IRWMP quarantine (the two PDFs differ, so `XX_remove_twin_pdfs.R` skips them). |
 
 Unprefixed files in `code/`: `_config.R` and `utils.R` (sourced helpers),
 `run_pipeline.sh` (the run wrapper), `README.md`, and the `dicts/` directory.
@@ -105,6 +107,7 @@ ANTHROPIC_API_KEY=… python3 code/dicts/extract_region_dictionaries.py
 ```
 code/00_scraping.R
 code/XX_find_duplicate_pdfs.py         # side utility: review duplicates before proceeding
+code/XX_remove_twin_pdfs.R             # side utility: quarantine %20/underscore twins (DRY_RUN first)
 code/01_pdftotext.py
 code/02_cleaningtxt.py
 code/03_textnet_parse_and_extract.R    # requires spacy-env conda env
@@ -183,9 +186,22 @@ and `region_year_key()`.
 
 ## Filename Convention
 
-All filenames use underscores, no spaces. The Region_Year prefix format is
-`Region_XX_YYYY` (e.g., `Region_07_2020`), enforced at download time in
+The intended convention is underscores, no spaces. The Region_Year prefix format
+is `Region_XX_YYYY` (e.g., `Region_07_2020`), enforced at download time in
 `00_scraping.R`. Per-Region_Year artifacts are named `extract_<Region_Year>.RDS`.
+
+Some PDFs were downloaded before sanitizing was added, or added by hand, and had
+URL-encoded names (`%20`, `+`, `%28`/`%29`). These were renamed on 2026-12-03
+(old and new names in `tijuanabox/core_data/filename_renames.csv`), so every
+file in `plan_pdfs/` and the four derived folders now follows the convention.
+`sanitize_filename()` in `00_scraping.R` URL-decodes and converts `+` and all
+whitespace to `_`, so new downloads cannot reintroduce them.
+Stages 01 and
+02 do not rename files, so a name carries through every derived folder
+unchanged. Per-document derived files share the PDF's exact stem and differ only
+by extension: `plan_pdfs/*.pdf`, `plan_txts_raw/*.txt`,
+`plan_txts_raw_pages/*.parquet`, `plan_txts_clean/*.parquet`,
+`parsed_files/*.parquet`.
 
 The region number is zero-padded to two digits so prefixes sort numerically
 (`Region_02_` before `Region_10_`). Padding is applied in `00_scraping.R` and
@@ -193,6 +209,56 @@ mirrored in the `IRWM_Region` column of `planlinks.csv`. Two regions are
 deliberate exceptions: `Region_10B_` (a subregional plan with a letter suffix)
 and `Region_NA_` (a stray file with no `planlinks.csv` entry). Readers match
 `Region_[^_]+_[0-9]{4}`, so they tolerate all three forms.
+
+---
+
+## Duplicate PDFs (twins)
+
+Full findings, per-pair table and open items are in `DUPLICATES.md`. Summary of
+the process:
+
+**What the problem is.** The same PDF can exist twice under names that differ only
+in URL-encoding or punctuation, e.g. `..._Appendix%20C_...pdf` and
+`..._Appendix_C_...pdf`. Two files are twins when their *normalized stem* matches:
+URL-decode, drop the extension, lowercase, collapse non-alphanumerics to `_`
+(`normalize_doc_stem()` in `utils.R`; the same rule is in `XX_remove_twin_pdfs.R`).
+37 twin pairs were found, in 12 Region_Years (02_2007, 02_2013, 02_2019, 07_2005,
+08_2007, 15_2020, 17_2013, 17_2018, 24_2019, 27_2006, 44_2019, 45_2007). The
+pair numbers used in `DUPLICATES.md` (1-37) are just row labels, unrelated to
+region numbers.
+
+**Why it matters.** Stage 03 row-binds all parsed files of a Region_Year before
+extracting the network, so both copies of a twin contribute the same edges and
+every dyad weight in that Region_Year is inflated (Region_17_2013: weights
+exactly doubled). Stage 03 has a guard that drops duplicate-stem files, but the
+saved extracts in `raw_extracted_networks/` (July 2026) predate or did not use it,
+and they stay doubled until stage 03 is rerun with `CLOBBER=1` and stages 04-08
+are rerun after it.
+
+**What was done.**
+
+1. Identify twins by normalized stem and compare MD5s. 36 pairs are
+   byte-identical. Pair 17 (Region_08_2007 GBA-IRWMP vs GBA_IRWMP) is not
+   identical (different files, 19.95 vs 23.18 MB), so it is a version choice
+   rather than a duplicate; the corpus keeps `GBA_IRWMP`.
+2. `XX_remove_twin_pdfs.R` keeps one copy per identical pair (preferring a name
+   with no `%` or `+`, then none with `-`, then alphabetical) and **moves** the
+   other, plus its same-stem files in the four derived folders, to
+   `tijuanabox/core_data/_quarantine_twins/<folder>/`. Nothing is deleted unless
+   `DELETE <- TRUE`. `XX_quarantine_gba_irwmp.R` does the same for the hyphen-named
+   GBA files.
+3. Every moved file is logged in `_quarantine_twins/quarantine_manifest.csv`
+   (`folder`, `path`, `quarantined_to`, `moved`). To restore, move a file back
+   from `_quarantine_twins/<folder>/` to `tijuanabox/core_data/<folder>/`.
+
+**What the scripts do not do.** They do not touch `raw_extracted_networks/`,
+`disambiguated_extracted_networks/`, `igraph_objects/` or the combined `.RDS`
+files, and they do not fix filename sanitizing in stages 01-02.
+
+**To run after new PDFs are added.** Set `DRY_RUN <- TRUE` in
+`XX_remove_twin_pdfs.R`, source it from the repo root and review the reported
+pairs and skipped (non-identical) pairs, then set `DRY_RUN <- FALSE`. The manifest
+is appended to, never overwritten, and is left alone when nothing is moved.
 
 ---
 

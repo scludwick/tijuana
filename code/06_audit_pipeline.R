@@ -14,6 +14,8 @@
 #   disambig_nodes  nrow(disambiguated $nodelist)
 #   graph_nodes     igraph::vcount(multiplex)
 #   graph_edges     igraph::ecount(multiplex)
+#   dup_pdf_stems   # of documents in the Region_Year present under 2+ PDF names
+#   dup_clean_stems same, for clean parquets
 #   status          ok / missing_<stage>
 #
 # Deviation from the kings audit: kings counts raw-TSV newlines for raw_rows
@@ -60,6 +62,24 @@ pdf_dt <- if (length(pdf_files)) rbindlist(lapply(pdf_files, function(f) {
 pdf_agg <- pdf_dt[!is.na(Region_Year),
                   .(n_pdfs = .N, pdf_pages = sum(pdf_pages, na.rm = TRUE)),
                   by = Region_Year]
+
+# Duplicate-stem check: same Region_Year + same normalized stem = same document
+# under two names (URL-encoded vs sanitized, case, punctuation).
+dup_check <- function(files, label) {
+  if (!length(files)) return(data.table(Region_Year = character(0), n_dup_stems = integer(0)))
+  d <- data.table(file = basename(files), Region_Year = region_year_key(files),
+                  stem = normalize_doc_stem(files))[!is.na(Region_Year)]
+  d[, n_in_group := .N, by = .(Region_Year, stem)]
+  dups <- d[n_in_group > 1]
+  cat(sprintf("Duplicate-stem groups in %s: %d (%d files)\n", label,
+              uniqueN(dups[, .(Region_Year, stem)]), nrow(dups)))
+  if (nrow(dups)) print(dups[order(Region_Year, stem), .(Region_Year, file)])
+  dups[, .(n_dup_stems = uniqueN(stem)), by = Region_Year]
+}
+dup_pdf   <- dup_check(pdf_files, "PDFs")
+dup_clean <- dup_check(list_or_empty(clean_dir, "\\.parquet$"), "clean parquets")
+setnames(dup_pdf, "n_dup_stems", "dup_pdf_stems")
+setnames(dup_clean, "n_dup_stems", "dup_clean_stems")
 
 # 2. Clean parquet: rows + non-blank rows, aggregated to Region_Year ---------
 clean_files <- list_or_empty(clean_dir, "\\.parquet$")
@@ -108,14 +128,18 @@ graph_dt <- if (length(graph_files)) rbindlist(lapply(graph_files, function(f) {
 
 # Join (full outer across all stages) ---------------------------------------
 merge_all <- function(x, y) merge(x, y, by = "Region_Year", all = TRUE)
-audit <- Reduce(merge_all, list(pdf_agg, clean_agg, extract_dt, disambig_dt, graph_dt))
+audit <- Reduce(merge_all, list(pdf_agg, clean_agg, extract_dt, disambig_dt, graph_dt,
+                                dup_pdf, dup_clean))
+audit[is.na(dup_pdf_stems),   dup_pdf_stems   := 0L]
+audit[is.na(dup_clean_stems), dup_clean_stems := 0L]
 setorder(audit, Region_Year)
 
 audit[, status := fifelse(is.na(pdf_pages),      "missing_pdf",
                   fifelse(is.na(clean_nonblank), "missing_clean",
                   fifelse(is.na(extract_nodes),  "missing_extract",
                   fifelse(is.na(disambig_nodes), "missing_disambig",
-                  fifelse(is.na(graph_nodes),    "missing_graph", "ok")))))]
+                  fifelse(is.na(graph_nodes),    "missing_graph",
+                  fifelse(dup_pdf_stems > 0L | dup_clean_stems > 0L, "duplicate_stems", "ok"))))))]
 
 cat("File status summary:\n")
 print(audit[, .(n = .N), by = status])

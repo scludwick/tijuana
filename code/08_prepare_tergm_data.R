@@ -105,3 +105,9 @@ print(diagnostics, n = Inf)
 # save ---------------------------------------------------------------------
 iwalk(tergm_nets, \(lst, reg) saveRDS(lst, file.path(out_dir, paste0(reg, ".RDS"))))
 write_csv(diagnostics, "output/tergm_prep_diagnostics.csv")
+
+
+
+length(unique(descriptives_df$region))
+length(unique(diagnostics$region))
+
