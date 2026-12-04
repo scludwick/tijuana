@@ -1,0 +1,135 @@
+final,n_raw,n_nonacr,min_jaccard,app,raws_txt
+arb_region,4,2,1,751,arb_region | region | the_arb_region | the_region
+city_of_sacramento,3,3,0.5,493,city_of_sacramento | sacramento | the_city_of_sacramento
+regional_water_authority,3,2,1,328,regional_water_authority | rwa | the_regional_water_authority
+american_river,3,3,0.5,276,american_river | the_american_river | the_south_fork_american_river
+american_river_basin,4,2,1,207,arb | american_river_basin | the_arb | the_american_river_basin
+sacramento_river,2,2,1,182,sacramento_river | the_sacramento_river
+placer_county_water_agency,3,2,1,179,pcwa | placer_county_water_agency | the_placer_county_water_agency
+department_of_water_resources,3,2,1,158,california_department_of_water_resources | dwr | the_california_department_of_water_resources
+irwm_plan,4,2,1,151,irwmp | irwm_plan | the_irwm_plan | the_irwmp
+san_juan_water_district,2,1,,142,sjwd | san_juan_water_district
+integrated_regional_water_management,2,1,,133,irwm | integrated_regional_water_management
+city_of_roseville,3,3,0.5,132,city_of_roseville | roseville | the_city_of_roseville
+folsom_lake,2,2,0.333333333333333,119,folsom_lake | folsom_reservoir
+city_of_folsom,2,1,,110,city_of_folsom | folsom
+city_of_lincoln,2,1,,101,city_of_lincoln | lincoln
+regional_water_management_group,2,1,,95,rwmg | regional_water_management_group
+arb_irwmp,2,2,1,84,arb_irwmp | the_arb_irwmp
+water_forum_agreement,3,2,1,75,wfa | water_forum_agreement | the_water_forum_agreement
+sacramento_regional_county_sanitation_district,3,2,1,73,srcsd | sacramento_regional_county_sanitation_district | the_sacramento_regional_county_sanitation_district
+cosumnes_river,2,2,1,65,cosumnes_river | the_cosumnes_river
+sacramento_area_flood_control_agency,2,1,,64,safca | the_sacramento_area_flood_control_agency
+sacramento_suburban_water_district,2,1,,64,sswd | sacramento_suburban_water_district
+sacramento_san_joaquin_delta,3,2,0.166666666666667,61,delta | the_bay_delta | the_sacramento_san_joaquin_river_delta
+disadvantaged_community,2,1,,57,dac | disadvantaged_community
+fair_oaks_water_district,2,1,,56,fowd | fair_oaks_water_district
+california_state_water_resources_control_board,5,5,0.5,56,state_water_board | state_water_resources_control_board | the_state_water_board | the_california_state_water_resources_control_board | the_state_water_resources_control_board
+advisory_committee,2,2,1,55,advisory_committee | the_advisory_committee
+california_sustainable_groundwater_management_act,3,2,1,52,sgma | sustainable_groundwater_management_act | the_sustainable_groundwater_management_act
+planning_forum,2,2,1,47,planning_forum | the_planning_forum
+city_of_galt_gsa,3,2,1,46,city_of_galt | galt | the_city_of_galt
+sacramento_groundwater_authority_gsa,2,1,,46,sga | sacramento_groundwater_authority
+carmichael_water_district,2,1,,45,cwd | carmichael_water_district
+central_valley,2,2,1,42,central_valley | the_central_valley
+elk_grove_water_district,2,1,,42,egwd | elk_grove_water_district
+north_american_basin,3,2,1,40,nab | north_american_basin | the_north_american_basin
+sacramento_area_council_of_governments,2,1,,40,sacog | sacramento_area_council_of_governments
+auburn_ravine,2,2,1,38,auburn_ravine | the_auburn_ravine
+us_environmental_protection_agency,2,1,,38,epa | the_us_environmental_protection_agency
+golden_state_water_company,2,1,,38,gswc | golden_state_water_company
+sacramento_municipal_utility_district,2,1,,38,smud | sacramento_municipal_utility_district
+water_forum,2,2,1,36,the_water_forum | water_forum
+aerojet_general_corporation,2,1,,28,aerojet | aerojet_general_corporation
+national_pollutant_discharge_elimination_system,2,1,,28,npdes | national_pollutant_discharge_elimination_system
+proposition_1,3,3,0.333333333333333,28,prop_1 | proposition_1 | the_proposition_1
+steelhead_creek,2,2,1,28,steelhead_creek | the_steelhead_creek
+army_corps_of_engineers,3,2,1,27,the_us_army_corps_of_engineers | usace | us_army_corps_of_engineers
+sacramento_river_funding_area,2,1,,25,srfa | sacramento_river_funding_area
+el_dorado_hills,2,2,1,24,el_dorado_hills | the_el_dorado_hills
+feather_river,2,2,1,24,feather_river | the_feather_river
+census,3,2,1,22,census | us_census | the_us_census
+sierra_nevada,2,2,1,22,sierra_nevada | the_sierra_nevada
+urban_water_management_plans,3,2,1,22,uwmp | urban_water_management_plans | the_urban_water_management_plans
+california_air_resources_board,2,1,,21,carb | the_california_air_resources_board
+south_american,2,2,1,21,south_american | the_south_american
+american_river_basin_study,3,2,1,20,arbs | american_river_basin_study | the_american_river_basin_study
+mokelumne_river,2,2,1,20,mokelumne_river | the_mokelumne_river
+morrison_creek_stream_group,2,2,1,20,morrison_creek_stream_group | the_morrison_creek_stream_group
+fish_and_wildlife_service,2,1,,19,usfws | the_us_fish_and_wildlife_service
+natomas_basin,2,2,1,18,natomas_basin | the_natomas_basin
+assembly_bill_32_scoping_plan,2,2,1,17,ab_32_scoping_plan | the_ab_32_scoping_plan
+central_valley_project,2,1,,17,cvp | the_central_valley_project
+folsom_south_canal,2,2,1,16,folsom_south_canal | the_folsom_south_canal
+municipal_and_industrial,2,1,,16,mi | municipal_and_industrial
+nature_conservancy,2,1,,16,tnc | the_nature_conservancy
+north_american_basin_regional_drought_contingency_plan,2,2,0,16,the_nab_rdcp | the_north_american_basin_regional_drought_contingency_plan
+water_treatment_plant,2,1,,16,wtp | water_treatment_plant
+wastewater_treatment_plant,2,1,,16,wwtp | wastewater_treatment_plant
+central_valley_flood_protection_plan,2,1,,15,cvfpp | central_valley_flood_protection_plan
+central_valley_salts,2,2,1,14,cv_salts | the_cv_salts
+california_california_department_of_transportation,2,1,,14,california_department_of_transportation | caltrans
+us_department_of_the_interior,3,3,0.666666666666667,14,department_of_the_interior | us_department_of_the_interior | the_us_department_of_the_interior
+proposition_84,2,2,0.333333333333333,13,prop_84 | proposition_84
+federal_emergency_management_agency,2,1,,12,fema | federal_emergency_management_agency
+groundwater_sustainability_agency,2,1,,12,gsa | groundwater_sustainability_agency
+lower_american_watershed,2,2,1,12,lower_american_watershed | the_lower_american_watershed
+mokelumneamadorcalaveras_region,2,2,1,12,mac_region | the_mac_region
+nimbus_dam,2,2,1,12,nimbus_dam | the_nimbus_dam
+sacramento_stormwater_quality_partnership,3,2,1,12,ssqp | sacramento_stormwater_quality_partnership | the_sacramento_stormwater_quality_partnership
+antelope_transmission_pipeline,2,1,,10,atp | the_antelope_transmission_pipeline
+camp_far_west_dam,2,2,0.2,10,cfw_reservoir | camp_far_west_reservoir
+california_natural_resources_agency,2,1,,10,cnra | the_california_natural_resources_agency
+city_of_elk_grove,2,2,1,10,city_of_elk_grove | the_city_of_elk_grove
+fairbairn_water_treatment_plant,2,2,1,10,fairbairn_wtp | the_fairbairn_wtp
+mehrten_formation,2,2,1,10,mehrten_formation | the_mehrten_formation
+placer_legacy,2,2,1,10,placer_legacy | the_placer_legacy
+arb_irwmp_framework,3,3,0.333333333333333,9,arb_irwmp_framework | framework | the_arb_irwmp_framework
+administration_building,2,2,1,8,administration_building | the_administration_building
+california_water_code,2,2,1,8,california_water_code | the_california_water_code
+irwmp_framework,2,2,1,8,irwmp_framework | the_irwmp_framework
+lower_american_river,2,2,1,8,lower_american_river | the_lower_american_river
+maximum_contaminant_level,2,1,,8,mcl | maximum_contaminant_level
+sacramento_valley,2,2,1,8,sacramento_valley | the_sacramento_valley
+sidney_n_peterson_water_treatment_plant,2,2,1,8,sidney_n_peterson_wtp | the_sidney_n_peterson_wtp
+south_sutter_water_district_gsa,2,2,0.4,8,south_sutter_wd | south_sutter_water_district
+water_infrastructure_improvement_for_the_nation_act,2,2,0.166666666666667,8,the_wiin_act | the_water_infrastructure_improvement_for_the_nation_act
+woodland_davis_clean_water_agency,2,1,,8,wdcwa | woodland_davis_clean_water_agency
+water_resources_development_act,2,1,,8,wrda | the_water_resources_development_act
+clean_water_act,2,1,,7,cwa | the_clean_water_act
+california_water_plan,3,2,1,7,cwp | california_water_plan | the_california_water_plan
+climate_change_handbook_for_regional_water_planning,2,1,,7,handbook | the_climate_change_handbook_for_regional_water_planning
+climate_action_plan,2,1,,6,cap | the_climate_action_plan
+california_urban_water_conservation_council,2,1,,6,cuwcc | the_california_urban_water_conservation_council
+city_of_rancho_cordova,2,2,1,6,city_of_rancho_cordova | the_city_of_rancho_cordova
+future_conditions_baseline,2,2,1,6,fc_baseline | the_fc_baseline
+groundwater_sustainability_plan,2,1,,6,gsp | groundwater_sustainability_plan
+laguna_creek_watershed_council,2,2,1,6,laguna_creek_watershed_council | the_laguna_creek_watershed_council
+resource_management_strategy,2,1,,6,rms | resource_management_strategy
+sacramento_river_hydrologic_region,2,2,1,6,sacramento_river_hydrologic_region | the_sacramento_river_hydrologic_region
+vineyard_water_treatment_plant,2,2,1,6,vineyard_wtp | the_vineyard_wtp
+water_reclamation_facility,2,1,,6,wrf | water_reclamation_facility
+west_sacramento_area_flood_control_agency,3,2,1,6,wsafca | west_sacramento_area_flood_control_agency | the_west_sacramento_area_flood_control_agency
+senate_bill_5,2,2,0.25,5,sb_5 | senate_bill_5
+senate_bill_985,2,2,0.25,5,sb_985 | senate_bill_985
+arb_stormwater_resource_plan,2,2,0.2,4,arb_swrp | the_arb_stormwater_resource_plan
+alder_creek_watershed_management_action_plan,2,2,1,4,alder_creek_watershed_management_action_plan | the_alder_creek_watershed_management_action_plan
+american_river_place_of_use,2,2,0.4,4,american_river_pou | the_american_river_place_of_use
+c_bar_c_park,2,2,1,4,c_bar_c_park | the_c_bar_c_park
+eastern_san_joaquin_region,2,2,1,4,eastern_san_joaquin_region | the_eastern_san_joaquin_region
+endangered_species_coalition,2,2,1,4,endangered_species_coalition | the_endangered_species_coalition
+flow_management_standard,2,1,,4,fms | flow_management_standard
+irwm_coordination_zone,2,2,1,4,irwm_coordination_zone | the_irwm_coordination_zone
+natural_resources_conservation_service,2,1,,4,nrcs | the_natural_resources_conservation_service
+natomas_cross_canal,2,2,1,4,natomas_cross_canal | the_natomas_cross_canal
+placer_county_water_agency_board_of_directors,2,2,1,4,pcwa_board_of_directors | the_pcwa_board_of_directors
+rural_community_assistance_corporation,2,1,,4,rcac | the_rural_community_assistance_corporation
+save_auburn_ravine_steelhead_and_salmon,2,1,,4,sarsas | save_auburn_ravine_steelhead_and_salmon
+safe_drinking_water_state_revolving_fund,2,1,,4,sdwsrf | the_safe_drinking_water_state_revolving_fund
+state_plan_of_flood_control,2,1,,4,spfc | state_plan_of_flood_control
+sacramento_river_basin,2,2,1,4,sacramento_river_basin | the_sacramento_river_basin
+sacramento_river_watershed_program,2,2,1,4,sacramento_river_watershed_program | the_sacramento_river_watershed_program
+san_joaquin_river_hydrologic_region,2,2,1,4,san_joaquin_river_hydrologic_region | the_san_joaquin_river_hydrologic_region
+tahoe_basin,2,2,1,4,tahoe_basin | the_tahoe_basin
+irwm_implementation_grant_program,2,2,1,2,irwm_implementation_grant_program | the_irwm_implementation_grant_program
+public_draft_2018,2,2,1,2,public_draft_2018 | the_public_draft_2018

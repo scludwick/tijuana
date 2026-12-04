@@ -7,7 +7,7 @@ output:
     code_folding: hide
 params:
   net_dir: "tijuanabox/core_data/igraph_objects/uniplex"
-  out_dir: "tijuanabox/core_data/node_audit"
+  out_dir: "output/audit/nodes"
   spot_n: 200
   seed: 4187
 ---

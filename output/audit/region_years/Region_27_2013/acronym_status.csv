@@ -1,0 +1,176 @@
+acr,n_nodes_resolved,n_nodes_unresolved,resolved_whole,resolved_compound,unresolved_compound,app_resolved,app_unresolved,top_final,dict_n_expansions,dict_expansions,mined_expansion,mined_source,conflict_outcome,conflict_expansions,nchar_acr,status
+irwmp,26,0,1,25,0,374,0,irwm_plan,2,IRWM_Plan | Integrated_Regional_Water_Management_Plan,Integrated_Regional_Water_Management_Plan,frontmatter,frontmatter_won,Integrated_Regional_Water_Management_Plan [frontmatter] | IRWM_Plan [dict],5,resolved_everywhere
+cc,8,0,1,7,0,277,0,coordinating_committee,,,Coordinating_Committee,frontmatter,,,2,resolved_everywhere
+dwr,1,11,1,0,11,119,11,department_of_water_resources,1,Department_of_Water_Resources,Department_of_Water_Resources,frontmatter,,,3,whole_name_only_partial_not_firing
+snmp,10,0,1,9,0,109,0,salt_and_nutrient_management_plan,,,Salt_and_Nutrient_Management_Plan,frontmatter,,,4,resolved_everywhere
+irwm,10,29,1,9,29,61,42,integrated_regional_water_management,1,Integrated_Regional_Water_Management,Integrated_Regional_Water_Management,frontmatter,,,4,INCONSISTENT
+bairwmp,4,0,1,3,0,71,0,san_francisco_san_francisco_san_francisco_san_francisco_bay_area_integrated_regional_water_management_plan,,,Bay_Area_Integrated_Regional_Water_Management_Plan,intext,,,7,resolved_everywhere
+rwqcb,6,0,1,5,0,55,0,regional_water_quality_control_board,1,Regional_Water_Quality_Control_Board,Regional_Water_Quality_Control_Board,frontmatter,,,5,resolved_everywhere
+sfpuc,1,0,1,0,0,55,0,san_francisco_public_utilities_commission_gsa,1,San_Francisco_Public_Utilities_Commission,San_Francisco_Public_Utilities_Commission,frontmatter,,,5,resolved_everywhere
+us,5,8,0,5,7,20,26,us,,,,,,,2,INCONSISTENT
+scvwd,5,0,1,4,0,45,0,santa_clara_valley_water_district_gsa,1,Santa_Clara_Valley_Water_District,Santa_Clara_Valley_Water_District,frontmatter,,,5,resolved_everywhere
+ebmud,1,0,1,0,0,44,0,east_bay_municipal_utility_district_gsa,1,East_Bay_Municipal_Utility_District,East_Bay_Municipal_Utility_District,frontmatter,,,5,resolved_everywhere
+usgs,1,0,1,0,0,40,0,geological_survey,2,US_Geological_Survey | Geological_Survey,US_Geological_Survey,frontmatter,frontmatter_won,US_Geological_Survey [frontmatter] | Geological_Survey [dict],4,resolved_everywhere
+abag,1,0,1,0,0,35,0,association_of_bay_area_governments,,,Association_of_Bay_Area_Governments,frontmatter,,,4,resolved_everywhere
+fa,5,0,1,4,0,33,0,functional_areas,,,Functional_Areas,frontmatter,,,2,resolved_everywhere
+bacwa,2,0,1,1,0,31,0,bay_area_clean_water_agencies,,,Bay_Area_Clean_Water_Agencies,frontmatter,,,5,resolved_everywhere
+ccwd,1,0,1,0,0,30,0,contra_costa_water_district,1,Contra_Costa_Water_District,Contra_Costa_Water_District,frontmatter,,,4,resolved_everywhere
+bawsca,1,0,1,0,0,29,0,bay_area_water_supply_and_conservation_agency,,,Bay_Area_Water_Supply_and_Conservation_Agency,frontmatter,,,6,resolved_everywhere
+cwa,6,0,1,5,0,29,0,federal_clean_water_act,1,California_Waterfowl_Association,Federal_Clean_Water_Act,frontmatter,frontmatter_won,Federal_Clean_Water_Act [frontmatter] | California_Waterfowl_Association [dict],3,resolved_everywhere
+nbwa,5,0,1,4,0,27,0,north_bay_watershed_association,,,North_Bay_Watershed_Association,frontmatter,,,4,resolved_everywhere
+put,1,0,1,0,0,27,0,project_update_team,,,Project_Update_Team,frontmatter,,,3,resolved_everywhere
+dac,2,0,1,1,0,25,0,disadvantaged_community,1,Disadvantaged_Community,Disadvantaged_Community,frontmatter,,,3,resolved_everywhere
+swrcb,4,0,1,3,0,23,0,california_state_water_resources_control_board,1,State_Water_Resources_Control_Board,State_Water_Resources_Control_Board,frontmatter,,,5,resolved_everywhere
+cwp,10,0,1,9,0,22,0,california_water_plan,,,California_Water_Plan,frontmatter,,,3,resolved_everywhere
+gmp,2,0,1,1,0,19,0,groundwater_management_plan,,,Groundwater_Management_Plan,frontmatter,,,3,resolved_everywhere
+bcdc,2,0,1,1,0,18,0,california_san_francisco_bay_conservation_and_development_commission,1,San_Francisco_Bay_Conservation_and_Development_Commission,San_Francisco_Bay_Conservation_and_Development_Commission,frontmatter,,,4,resolved_everywhere
+ceqa,3,0,1,2,0,18,0,california_environmental_quality_act,1,Environmental_Quality_Act,California_Environmental_Quality_Act,frontmatter,frontmatter_won,California_Environmental_Quality_Act [frontmatter] | Environmental_Quality_Act [dict],4,resolved_everywhere
+scc,1,0,1,0,0,18,0,california_state_coastal_conservancy,1,California_State_Coastal_Conservancy,State_Coastal_Conservancy,frontmatter,frontmatter_won,State_Coastal_Conservancy [frontmatter] | California_State_Coastal_Conservancy [dict],3,resolved_everywhere
+dph,1,0,1,0,0,17,0,california_department_of_public_health,,,Department_of_Public_Health,intext,,,3,resolved_everywhere
+psc,1,0,1,0,0,17,0,project_screening_committee,,,Project_Screening_Committee,frontmatter,,,3,resolved_everywhere
+sf,7,0,0,7,0,17,0,,,,San_Francisco,intext,,,2,resolved_everywhere
+acwd,3,0,1,2,0,15,0,alameda_county_water_district_gsa,1,Alameda_County_Water_District,Alameda_County_Water_District,frontmatter,,,4,resolved_everywhere
+bafpaa,1,0,1,0,0,15,0,bay_area_flood_protection_agencies_association,,,Bay_Area_Flood_Protection_Agencies_Association,frontmatter,,,6,resolved_everywhere
+mmwd,4,0,1,3,0,15,0,marin_municipal_water_district,1,Marin_Municipal_Water_District,Marin_Municipal_Water_District,frontmatter,,,4,resolved_everywhere
+scwa,3,0,1,2,0,15,0,sonoma_county_water_agency,2,Sonoma_County_Water_Agency | Sacramento_County_Water_Agency,Sonoma_County_Water_Agency,frontmatter,frontmatter_won,Sonoma_County_Water_Agency [frontmatter] | Sacramento_County_Water_Agency [dict],4,resolved_everywhere
+svcsd,3,0,1,2,0,15,0,sonoma_valley_county_sanitation_district,,,Sonoma_Valley_County_Sanitation_District,frontmatter,,,5,resolved_everywhere
+epa,3,0,1,2,0,11,0,us_environmental_protection_agency,1,US_Environmental_Protection_Agency,US_Environmental_Protection_Agency,frontmatter,,,3,resolved_everywhere
+rms,6,0,1,5,0,11,0,resource_management_strategy,,,Resource_Management_Strategy,frontmatter,,,3,resolved_everywhere
+tac,2,0,1,1,0,11,0,technical_advisory_committee,,,Technical_Advisory_Committee,frontmatter,,,3,resolved_everywhere
+bawac,1,0,1,0,0,10,0,bay_area_water_agencies_coalition,,,Bay_Area_Water_Agencies_Coalition,frontmatter,,,5,resolved_everywhere
+sb,7,0,0,7,0,10,0,,,,Senate_Bill,frontmatter,,,2,resolved_everywhere
+basmaa,1,0,1,0,0,9,0,bay_area_stormwater_management_agencies_association,,,Bay_Area_Stormwater_Management_Agencies_Association,frontmatter,,,6,resolved_everywhere
+calfed,0,3,0,0,2,0,9,calfed,,,,,,,6,no_expansion_known
+sfep,2,0,1,1,0,9,0,san_francisco_bay_partnership,,,San_Francisco_Estuary_Partnership,frontmatter,,,4,resolved_everywhere
+cdfw,1,0,1,0,0,8,0,california_department_of_fish_and_wildlife,2,California_Department_of_Fish_and_Wildlife | Department_of_Fish_and_Wildlife,California_Department_of_Fish_and_Wildlife,frontmatter,frontmatter_won,California_Department_of_Fish_and_Wildlife [frontmatter] | Department_of_Fish_and_Wildlife [dict],4,resolved_everywhere
+cdph,1,0,1,0,0,8,0,california_department_of_public_health,2,California_Department_of_Public_Health | Department_of_Public_Health,California_Department_of_Public_Health,frontmatter,frontmatter_won,California_Department_of_Public_Health [frontmatter] | Department_of_Public_Health [dict],4,resolved_everywhere
+mtc,1,0,1,0,0,8,0,metropolitan_transportation_commission,,,Metropolitan_Transportation_Commission,frontmatter,,,3,resolved_everywhere
+svgmp,1,0,1,0,0,8,0,sonoma_valley_groundwater_management_program,,,Sonoma_Valley_Groundwater_Management_Program,frontmatter,,,5,resolved_everywhere
+usace,1,0,1,0,0,8,0,army_corps_of_engineers,2,US_Army_Corps_of_Engineers | Army_Corps_of_Engineers,US_Army_Corps_of_Engineers,frontmatter,frontmatter_won,US_Army_Corps_of_Engineers [frontmatter] | Army_Corps_of_Engineers [dict],5,resolved_everywhere
+usepa,0,2,0,0,1,0,8,usepa,1,US_Environmental_Protection_Agency,United_States_Environmental_Protection_Agency,intext,dropped,United_States_Environmental_Protection_Agency [intext] | US_Environmental_Protection_Agency [dict],5,dropped_by_conflict_rule
+nba,1,0,1,0,0,7,0,north_bay_aqueduct,1,North_Bay_Aqueduct,North_Bay_Aqueduct,frontmatter,,,3,resolved_everywhere
+swp,1,0,1,0,0,7,0,state_water_project,,,State_Water_Project,frontmatter,,,3,resolved_everywhere
+bawn,1,0,1,0,0,6,0,bay_area_watershed_network,,,Bay_Area_Watershed_Network,frontmatter,,,4,resolved_everywhere
+cvp,1,0,1,0,0,6,0,central_valley_project,,,Central_Valley_Project,frontmatter,,,3,resolved_everywhere
+rcd,5,0,1,4,0,6,0,resource_conservation_district,1,Resource_Conservation_District,Resource_Conservation_District,frontmatter,,,3,resolved_everywhere
+ab,0,4,0,0,3,0,5,ab,,,,,,,2,no_expansion_known
+bairwm,0,2,0,0,1,0,5,bairwm,,,,,,,6,no_expansion_known
+fob,1,0,1,0,0,5,0,field_operations_branch,,,Field_Operations_Branch,frontmatter,,,3,resolved_everywhere
+jpc,1,0,1,0,0,5,0,joint_policy_committee,,,Joint_Policy_Committee,frontmatter,,,3,resolved_everywhere
+sbx7,0,1,0,0,1,0,5,,,,,,,,4,no_expansion_known
+vomwd,1,0,1,0,0,5,0,valley_of_the_moon_water_district,,,Valley_of_the_Moon_Water_District,frontmatter,,,5,resolved_everywhere
+baaqmd,1,0,1,0,0,4,0,bay_area_air_quality_management_district,,,Bay_Area_Air_Quality_Management_District,frontmatter,,,6,resolved_everywhere
+c3,0,3,0,0,3,0,4,,,,,,,,2,no_expansion_known
+dsrsd,1,0,1,0,0,4,0,dublin_san_ramon_services_district,1,Dublin_San_Ramon_Services_District,Dublin_San_Ramon_Services_District,frontmatter,,,5,resolved_everywhere
+esa,0,1,0,0,0,0,4,esa,,,,,,,3,no_expansion_known
+fema,1,0,1,0,0,4,0,federal_emergency_management_agency,1,Federal_Emergency_Management_Agency,Federal_Emergency_Management_Agency,frontmatter,,,4,resolved_everywhere
+nbwra,1,0,1,0,0,4,0,north_bay_water_reuse_authority,,,North_Bay_Water_Reuse_Authority,frontmatter,,,5,resolved_everywhere
+nmfs,2,0,1,1,0,4,0,national_marine_fisheries_service,1,National_Marine_Fisheries_Service,National_Marine_Fisheries_Service,frontmatter,,,4,resolved_everywhere
+nrc,1,0,1,0,0,4,0,national_research_council,,,National_Research_Council,frontmatter,,,3,resolved_everywhere
+pge,1,0,1,0,0,4,0,pacific_gas_and_electric,1,Pacific_Gas_and_Electric,,,,,3,resolved_everywhere
+rap,1,0,1,0,0,4,0,region_acceptance_process,,,Region_Acceptance_Process,frontmatter,,,3,resolved_everywhere
+tm,2,0,0,2,0,4,0,,,,Technical_Memorandum,intext,,,2,resolved_everywhere
+uwmp,1,0,1,0,0,4,0,urban_water_management_plan,,,Urban_Water_Management_Plan,frontmatter,,,4,resolved_everywhere
+bairmwp,0,1,0,0,0,0,3,bairmwp,,,,,,,7,no_expansion_known
+bart,1,0,1,0,0,3,0,bay_area_rapid_transit,,,Bay_Area_Rapid_Transit,frontmatter,,,4,resolved_everywhere
+cec,2,0,1,1,0,3,0,constituents_of_emerging_concern,1,California_Energy_Commission,Constituents_of_Emerging_Concern,frontmatter,frontmatter_won,Constituents_of_Emerging_Concern [frontmatter] | California_Energy_Commission [dict],3,resolved_everywhere
+dwp,1,0,1,0,0,3,0,drinking_water_program,,,Drinking_Water_Program,frontmatter,,,3,resolved_everywhere
+fcwcd,2,0,0,2,0,3,0,,,,Flood_Control_and_Water_Conservation_District,frontmatter,,,5,resolved_everywhere
+ipcc,2,0,1,1,0,3,0,intergovernmental_panel_on_climate_change,,,Intergovernmental_Panel_on_Climate_Change,frontmatter,,,4,resolved_everywhere
+lomu,1,0,1,0,0,3,0,letter_of_mutual_understanding,,,Letter_of_Mutual_Understanding,frontmatter,,,4,resolved_everywhere
+ncsc,1,0,1,0,0,3,0,northern_california_salinity_coalition,,,Northern_California_Salinity_Coalition,frontmatter,,,4,resolved_everywhere
+nfip,1,0,1,0,0,3,0,national_flood_insurance_program,1,National_Flood_Insurance_Program,National_Flood_Insurance_Program,frontmatter,,,4,resolved_everywhere
+prc,0,2,0,0,1,0,3,prc,,,,,,,3,no_expansion_known
+ab303,0,2,0,0,2,0,2,,,,,,,,5,no_expansion_known
+asbs,1,0,1,0,0,2,0,area_of_special_biological_significance,,,Area_of_Special_Biological_Significance,frontmatter,,,4,resolved_everywhere
+bap,1,0,1,0,0,2,0,basin_advisory_panel,,,Basin_Advisory_Panel,frontmatter,,,3,resolved_everywhere
+cca,1,0,1,0,0,2,0,critical_coastal_area,,,Critical_Coastal_Area,frontmatter,,,3,resolved_everywhere
+ccc,0,1,0,0,1,0,2,,2,California_Coastal_Commission | Contra_Costa_Canal,Contra_Costa_County,intext,dropped,Contra_Costa_County [intext] | California_Coastal_Commission [dict] | Contra_Costa_Canal [dict],3,dropped_by_conflict_rule
+cimis,1,0,1,0,0,2,0,california_irrigation_management_information_system,1,Irrigation_Management_Information_System,California_Irrigation_Management_Information_System,frontmatter,frontmatter_won,California_Irrigation_Management_Information_System [frontmatter] | Irrigation_Management_Information_System [dict],5,resolved_everywhere
+cwc,2,0,0,2,0,2,0,,1,California_Water_Commission,California_Water_Code,frontmatter,frontmatter_won,California_Water_Code [frontmatter] | California_Water_Commission [dict],3,resolved_everywhere
+figr,1,0,1,0,0,2,0,federated_indians_of_grayton_rancheria,,,Federated_Indians_of_Grayton_Rancheria,frontmatter,,,4,resolved_everywhere
+gama,1,0,1,0,0,2,0,california_groundwater_ambient_monitoring_and_assessment,1,Groundwater_Ambient_Monitoring_and_Assessment,Groundwater_Ambient_Monitoring_and_Assessment,frontmatter,,,4,resolved_everywhere
+gis,2,0,1,1,0,2,0,geographical_information_system,,,geographical_information_system,frontmatter,,,3,resolved_everywhere
+jpa,1,0,1,0,0,2,0,joint_powers_authority,,,Joint_Powers_Authority,frontmatter,,,3,resolved_everywhere
+la,0,1,0,0,1,0,2,,,,,,,,2,no_expansion_known
+lid,2,0,0,2,0,2,0,,,,Low_Impact_Development,frontmatter,,,3,resolved_everywhere
+nepa,1,0,0,1,0,2,0,,1,National_Environmental_Policy_Act,National_Environmental_Policy_Act,frontmatter,,,4,resolved_everywhere
+noaa,2,0,0,2,0,2,0,,1,National_Oceanic_and_Atmospheric_Administration,National_Oceanic_and_Atmospheric_Administration,frontmatter,,,4,resolved_everywhere
+nps,1,0,1,0,0,2,0,non_point_source,1,National_Park_Service,Non_point_source,frontmatter,frontmatter_won,Non_point_source [frontmatter] | National_Park_Service [dict],3,resolved_everywhere
+nrcs,1,0,1,0,0,2,0,natural_resources_conservation_service,1,Natural_Resources_Conservation_Service,Natural_Resources_Conservation_Service,frontmatter,,,4,resolved_everywhere
+qa,0,1,0,0,1,0,2,,,,,,,,2,no_expansion_known
+qc,0,1,0,0,1,0,2,,,,,,,,2,no_expansion_known
+rmc,1,0,1,0,0,2,0,california_san_gabriel_and_lower_los_angeles_rivers_and_mountains_conservancy,1,San_Gabriel_and_Lower_Los_Angeles_Rivers_and_Mountains_Conservancy,,,,,3,resolved_everywhere
+scbwmi,1,0,1,0,0,2,0,santa_clara_valley_groundwater_basin_watershed_management_initiative,,,Santa_Clara_Basin_Watershed_Management_Initiative,frontmatter,,,6,resolved_everywhere
+sep,1,0,1,0,0,2,0,stakeholder_engagement_plan,,,Stakeholder_Engagement_Plan,intext,,,3,resolved_everywhere
+sid,0,1,0,0,0,0,2,sid,,,,,,,3,no_expansion_known
+smca,2,0,1,1,0,2,0,state_marine_conservation_area,,,State_Marine_Conservation_Area,frontmatter,,,4,resolved_everywhere
+usbr,1,0,1,0,0,2,0,bureau_of_reclamation,1,Bureau_of_Reclamation,US_Bureau_of_Reclamation,frontmatter,frontmatter_won,US_Bureau_of_Reclamation [frontmatter] | Bureau_of_Reclamation [dict],4,resolved_everywhere
+usfws,1,0,1,0,0,2,0,fish_and_wildlife_service,2,US_Fish_and_Wildlife_Service | Fish_and_Wildlife_Service,US_Fish_and_Wildlife_Service,frontmatter,frontmatter_won,US_Fish_and_Wildlife_Service [frontmatter] | Fish_and_Wildlife_Service [dict],5,resolved_everywhere
+wmi,2,0,0,2,0,2,0,,,,Watershed_Management_Initiative,frontmatter,,,3,resolved_everywhere
+wpcp,1,0,1,0,0,2,0,water_pollution_control_plant,,,water_pollution_control_plant,frontmatter,,,4,resolved_everywhere
+wrda,1,0,1,0,0,2,0,water_resources_development_act,,,Water_Resources_Development_Act,frontmatter,,,4,resolved_everywhere
+wrwc,1,0,1,0,0,2,0,western_recycled_water_coalition,,,Western_Recycled_Water_Coalition,frontmatter,,,4,resolved_everywhere
+wwtp,1,0,1,0,0,2,0,wastewater_treatment_plant,,,wastewater_treatment_plant,frontmatter,,,4,resolved_everywhere
+x7,0,2,0,0,2,0,2,,,,,,,,2,no_expansion_known
+a2,0,1,0,0,1,0,1,,,,,,,,2,no_expansion_known
+acrcd,1,0,1,0,0,1,0,alameda_county_resources_conservation_district,,,Alameda_County_Resources_Conservation_District,frontmatter,,,5,resolved_everywhere
+afy,0,1,0,0,0,0,1,afy,,,,,,,3,no_expansion_known
+apg,1,0,1,0,0,1,0,adaptation_planning_guide,,,Adaptation_Planning_Guide,frontmatter,,,3,resolved_everywhere
+ar4,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+ba,0,1,0,0,1,0,1,,,,,,,,2,no_expansion_known
+bafpa,0,1,0,0,0,0,1,bafpa,,,,,,,5,no_expansion_known
+barwc,1,0,1,0,0,1,0,san_francisco_bay_area_recycled_water_coalition,,,San_Francisco_Bay_Area_Recycled_Water_Coalition,frontmatter,,,5,resolved_everywhere
+barwrp,1,0,0,1,0,1,0,,,,Bay_Area_Regional_Water_Recycling_Program,frontmatter,,,6,resolved_everywhere
+bmp,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+c6,0,1,0,0,1,0,1,,,,,,,,2,no_expansion_known
+castnet,0,1,0,0,0,0,1,castnet,,,,,,,7,no_expansion_known
+cep,1,0,1,0,0,1,0,clean_estuary_partnership,,,Clean_Estuary_Partnership,frontmatter,,,3,resolved_everywhere
+ceres,1,0,1,0,0,1,0,california_environmental_resources_evaluation_system,,,California_Environmental_Resources_Evaluation_System,frontmatter,,,5,resolved_everywhere
+cuwcc,1,0,1,0,0,1,0,california_urban_water_conservation_council,,,California_Urban_Water_Conservation_Council,frontmatter,,,5,resolved_everywhere
+dfg,0,1,0,0,0,0,1,dfg,,,,,,,3,no_expansion_known
+district,0,1,0,0,1,0,1,,,,,,,,8,no_expansion_known
+dpw,1,0,1,0,0,1,0,department_of_public_works,,,Department_of_Public_Works,intext,,,3,resolved_everywhere
+draft,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+e8,0,1,0,0,1,0,1,,,,,,,,2,no_expansion_known
+ebrpd,1,0,1,0,0,1,0,east_bay_regional_park_district,,,East_Bay_Regional_Park_District,intext,,,5,resolved_everywhere
+ec,1,0,1,0,0,1,0,electrical_conductivity,,,Electrical_Conductivity,frontmatter,,,2,resolved_everywhere
+faast,0,1,0,0,0,0,1,faast,,,,,,,5,no_expansion_known
+fad,1,0,0,1,0,1,0,,,,Functional_Area_Documents,intext,,,3,resolved_everywhere
+flo2d,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+hh,0,1,0,0,0,0,1,hh,,,,,,,2,no_expansion_known
+hud,1,0,1,0,0,1,0,us_department_of_housing_and_urban_development,2,US_Department_of_Housing_and_Urban_Development | Department_of_Housing_and_Urban_Development,,,nested_longest,US_Department_of_Housing_and_Urban_Development [dict] | Department_of_Housing_and_Urban_Development [dict],3,resolved_everywhere
+icare,0,1,0,0,0,0,1,icare,,,,,,,5,no_expansion_known
+iccc,0,1,0,0,0,0,1,iccc,,,,,,,4,no_expansion_known
+ii,0,1,0,0,0,0,1,ii,,,,,,,2,no_expansion_known
+iii,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+irmwp,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+kw,0,1,0,0,0,0,1,kw,,,,,,,2,no_expansion_known
+lafco,1,0,1,0,0,1,0,local_agency_formation_commission,,,Local_Agency_Formation_Commission,frontmatter,,,5,resolved_everywhere
+lga,1,0,1,0,0,1,0,local_groundwater_assistance,,,Local_Groundwater_Assistance,intext,,,3,resolved_everywhere
+marin,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+mcstoppp,1,0,1,0,0,1,0,marin_county_stormwater_pollution_prevention_program,,,Marin_County_Stormwater_Pollution_Prevention_Program,frontmatter,,,8,resolved_everywhere
+mgd,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+mud,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+ngo,1,0,1,0,0,1,0,non_governmental_organization,,,Non_Governmental_Organization,frontmatter,,,3,resolved_everywhere
+north,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+npdes,1,0,1,0,0,1,0,national_pollutant_discharge_elimination_system,1,National_Pollutant_Discharge_Elimination_System,National_Pollutant_Discharge_Elimination_System,frontmatter,,,5,resolved_everywhere
+ns,0,1,0,0,1,0,1,,,,,,,,2,no_expansion_known
+olsd,0,1,0,0,0,0,1,olsd,,,,,,,4,no_expansion_known
+opc,1,0,0,1,0,1,0,,1,Ocean_Protection_Council,,,,,3,resolved_everywhere
+pier,1,0,1,0,0,1,0,public_interest_energy_research_program,,,Public_Interest_Energy_Research_Program,frontmatter,,,4,resolved_everywhere
+pwa,0,1,0,0,0,0,1,pwa,,,,,,,3,no_expansion_known
+rtca,0,1,0,0,0,0,1,rtca,,,,,,,4,no_expansion_known
+rwmgcc,0,1,0,0,0,0,1,rwmgcc,,,,,,,6,no_expansion_known
+s03,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known
+sdwa,1,0,1,0,0,1,0,safe_drinking_water_act,,,Safe_Drinking_Water_Act,frontmatter,,,4,resolved_everywhere
+sfbwqif,1,0,1,0,0,1,0,san_francisco_bay_area_water_quality_improvement_fund,,,San_Francisco_Bay_Area_Water_Quality_Improvement_Fund,frontmatter,,,7,resolved_everywhere
+sfei,1,0,1,0,0,1,0,san_francisco_bay_institute,1,San_Francisco_Estuary_Institute,San_Francisco_Estuary_Institute,frontmatter,,,4,resolved_everywhere
+ssmp,0,1,0,0,1,0,1,,,,,,,,4,no_expansion_known
+tmdl,1,0,1,0,0,1,0,total_maximum_daily_load,,,Total_Maximum_Daily_Load,frontmatter,,,4,resolved_everywhere
+usda,1,0,1,0,0,1,0,us_department_of_agriculture,2,US_Department_of_Agriculture | Department_of_Agriculture,US_Department_of_Agriculture,frontmatter,frontmatter_won,US_Department_of_Agriculture [frontmatter] | Department_of_Agriculture [dict],4,resolved_everywhere
+water,0,1,0,0,1,0,1,,,,,,,,5,no_expansion_known
+wm,1,0,1,0,0,1,0,watershed_management,,,Watershed_Management,intext,,,2,resolved_everywhere
+wrwc6,0,1,0,0,0,0,1,wrwc6,,,,,,,5,no_expansion_known
+wtp,1,0,0,1,0,1,0,,,,water_treatment_plant,frontmatter,,,3,resolved_everywhere
+xvi,0,1,0,0,1,0,1,,,,,,,,3,no_expansion_known

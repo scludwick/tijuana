@@ -1,0 +1,24 @@
+from,n_expansions,expansions
+CDFW,2,California_Department_of_Fish_and_Wildlife | Department_of_Fish_and_Wildlife
+CDPH,2,California_Department_of_Public_Health | Department_of_Public_Health
+CARB,2,California_Air_Resources_Board | Air_Resources_Board
+CNRA,2,California_Natural_Resources_Agency | Natural_Resources_Agency
+CDFA,2,California_Department_of_Food_and_Agriculture | Department_of_Food_and_Agriculture
+Cal_OES,2,California_Office_of_Emergency_Services | Governors_Office_of_Emergency_Services
+CAL_FIRE,2,California_Department_of_Forestry_and_Fire_Protection | Department_of_Forestry_and_Fire_Protection
+CCC,2,California_Coastal_Commission | Contra_Costa_Canal
+USACE,2,US_Army_Corps_of_Engineers | Army_Corps_of_Engineers
+Corps_of_Engineers,2,US_Army_Corps_of_Engineers | Army_Corps_of_Engineers
+USGS,2,US_Geological_Survey | Geological_Survey
+USFWS,2,US_Fish_and_Wildlife_Service | Fish_and_Wildlife_Service
+USFS,2,US_Forest_Service | Forest_Service
+USDA,2,US_Department_of_Agriculture | Department_of_Agriculture
+HUD,2,US_Department_of_Housing_and_Urban_Development | Department_of_Housing_and_Urban_Development
+SCWA,2,Sonoma_County_Water_Agency | Sacramento_County_Water_Agency
+MID,2,Merced_Irrigation_District | Modesto_Irrigation_District
+SLDMWA,2,San_Luis_Delta_Mendota_Water_Authority | San_Luis_and_Delta_Mendota_Water_Authority
+MCWRA,2,Monterey_County_Water_Resources_Agency | Mountain_Counties_Water_Resources_Association
+IRWMP,2,IRWM_Plan | Integrated_Regional_Water_Management_Plan
+James_Bypass,2,James_Bypass_Recharge | Fresno_Slough
+Salinas_Valley_Basin,2,Salinas_Valley_Groundwater_Basin | Salinas_Valley_Basin_GSA
+Yuba_Water_Agency,2,Yuba_Water_Agency_GSA | Yuba_County_Water_Agency

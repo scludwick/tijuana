@@ -1,0 +1,160 @@
+final,n_raw,n_nonacr,min_jaccard,app,raws_txt
+bay_area,2,2,1,835,bay_area | the_bay_area
+irwm_plan,4,2,1,306,irwmp | irwm_plan | the_irwmp | the_irwm_plan
+coordinating_committee,3,2,1,304,cc | coordinating_committee | the_coordinating_committee
+integrated_regional_water_management,2,1,,267,irwm | integrated_regional_water_management
+san_francisco_bay,4,2,1,228,bay | san_francisco_bay | the_san_francisco_bay | the_bay
+sonoma_valley_gsa,2,2,1,170,sonoma_valley | the_sonoma_valley
+bay_area_region,2,2,1,163,bay_area_region | the_bay_area_region
+department_of_water_resources,5,4,0.75,154,california_department_of_water_resources | dwr | department_of_water_resources | the_california_department_of_water_resources | the_department_of_water_resources
+salt_and_nutrient_management_plan,2,1,,102,snmp | the_salt_and_nutrient_management_plan
+san_francisco_san_francisco_san_francisco_san_francisco_bay_area_integrated_regional_water_management_plan,2,1,,76,bairwmp | the_bay_area_irwmp
+san_francisco,2,2,1,59,san_francisco | the_san_francisco
+baylands_area,2,2,1,58,baylands_area | the_baylands_area
+plan,2,0,,58,plan | the_plan
+santa_clara_valley_water_district_gsa,3,2,1,57,scvwd | santa_clara_valley_water_district | the_santa_clara_valley_water_district
+san_francisco_public_utilities_commission_gsa,2,1,,57,sfpuc | the_san_francisco_public_utilities_commission
+inland_area,2,2,1,49,inland_area | the_inland_area
+geological_survey,4,3,0.4,46,geological_survey | the_us_geological_survey | the_united_states_geological_survey | usgs
+regional_water_board,2,2,1,44,regional_water_board | the_regional_water_board
+association_of_bay_area_governments,2,1,,43,abag | the_association_of_bay_area_governments
+san_pablo_bay,2,2,1,43,san_pablo_bay | the_san_pablo_bay
+san_francisco_bay_area,3,3,0.4,40,san_francisco_bay_area | the_sf_bay_area | the_san_francisco_bay_area
+disadvantaged_community,2,1,,39,dac | disadvantaged_community
+groundwater_management_plan,2,1,,39,gmp | groundwater_management_plan
+california_state_water_resources_control_board,5,4,0.5,39,swrcb | state_water_board | the_california_state_water_resources_control_board | the_state_water_board | the_state_water_resources_control_board
+functional_areas,3,2,1,34,fa | functional_areas | the_functional_areas
+bay_area_clean_water_agencies,3,2,1,33,bacwa | bay_area_clean_water_agencies | the_bay_area_clean_water_agencies
+california_department_of_public_health,5,3,0.75,32,cdph | california_department_of_public_health | dph | the_california_department_of_public_health | the_department_of_public_health
+contra_costa_water_district,2,1,,31,ccwd | the_contra_costa_water_district
+north_bay_watershed_association,2,1,,30,nbwa | the_north_bay_watershed_association
+north_bay,2,2,1,28,north_bay | the_north_bay
+project_update_team,2,1,,28,put | the_project_update_team
+recycled_water_policy,2,2,1,28,recycled_water_policy | the_recycled_water_policy
+sonoma_county_water_agency,2,1,,26,scwa | the_sonoma_county_water_agency
+army_corps_of_engineers,4,2,1,25,corps | usace | us_army_corps_of_engineers | the_us_army_corps_of_engineers
+sonoma_valley_county_sanitation_district,3,2,1,25,svcsd | sonoma_valley_county_sanitation_district | the_sonoma_valley_county_sanitation_district
+california_state_coastal_conservancy,3,2,0.666666666666667,23,scc | the_state_coastal_conservancy | the_coastal_conservancy
+california_san_francisco_bay_conservation_and_development_commission,3,2,0.666666666666667,21,bcdc | the_san_francisco_bay_conservation_and_development_commission | the_bay_conservation_and_development_commission
+marin_municipal_water_district,3,2,1,21,mmwd | marin_municipal_water_district | the_marin_municipal_water_district
+napa_river,2,2,1,20,napa_river | the_napa_river
+project_screening_committee,2,1,,20,psc | the_project_screening_committee
+california_environmental_quality_act,2,1,,19,ceqa | california_environmental_quality_act
+east_bay,2,2,1,19,east_bay | the_east_bay
+east_contra_costa_county,2,2,1,19,east_contra_costa_county | the_east_contra_costa_county
+sierra_nevada,2,2,1,19,sierra_nevada | the_sierra_nevada
+russian_river,2,2,1,18,russian_river | the_russian_river
+bay_area_flood_protection_agencies_association,3,2,1,17,bafpaa | bay_area_flood_protection_agencies_association | the_bay_area_flood_protection_agencies_association
+south_bay,2,2,1,17,south_bay | the_south_bay
+plan_update,2,2,1,16,plan_update | the_plan_update
+san_francisco_bay_partnership,2,1,,16,sfep | the_san_francisco_estuary_partnership
+bay_area_watershed_network,3,2,1,15,bawn | bay_area_watershed_network | the_bay_area_watershed_network
+sacramento_san_joaquin_delta,3,3,0.2,15,bay_delta | the_sacramento_san_joaquin_delta | the_bay_delta
+us_environmental_protection_agency,4,3,0,14,epa | the_us_epa | the_us_environmental_protection_agency | united_states_environmental_protection_agency
+state_water_project,3,2,1,14,swp | state_water_project | the_state_water_project
+sonoma_federal_clean_water_act,2,2,1,14,sonoma_cwa | the_sonoma_cwa
+water_agency,2,2,1,14,the_water_agency | water_agency
+basin_plan,2,2,1,13,basin_plan | the_basin_plan
+proposition_50,2,2,0.333333333333333,13,prop_50 | proposition_50
+technical_advisory_committee,2,1,,13,tac | technical_advisory_committee
+bay_area_water_agencies_coalition,2,1,,12,bawac | the_bay_area_water_agencies_coalition
+san_francisco_regional_water_quality_control_board,2,2,1,12,sf_rwqcb | the_sf_rwqcb
+sonoma_valley_groundwater_management_program,3,2,1,12,svgmp | sonoma_valley_groundwater_management_program | the_sonoma_valley_groundwater_management_program
+zone_7_water_agency_gsa,2,2,0.5,12,zone_7 | zone_7_water_agency
+bay_area_stormwater_management_agencies_association,2,1,,11,basmaa | the_bay_area_stormwater_management_agencies_association
+bay_area_coordinating_committee,2,2,0.4,11,the_bay_area_cc | the_bay_area_coordinating_committee
+east_subregion,2,2,1,10,east_subregion | the_east_subregion
+joint_policy_committee,2,1,,10,jpc | the_joint_policy_committee
+north_bay_aqueduct,3,2,1,10,nba | north_bay_aqueduct | the_north_bay_aqueduct
+irwm_plan_coordinating_committee,2,2,0.25,10,the_irwmp_cc | the_irwmp_coordinating_committee
+valley_of_the_moon,2,2,1,10,valley_of_the_moon | the_valley_of_the_moon
+wastewater_treatment_plant,2,1,,10,wwtp | wastewater_treatment_plant
+disadvantaged_communities,2,1,,9,dacs | disadvantaged_communities
+constituents_of_emerging_concern,2,1,,8,cec | constituents_of_emerging_concern
+california_water_plan_update,2,2,1,8,cwp_update | the_cwp_update
+eel_river,2,2,1,8,eel_river | the_eel_river
+north_subregion,2,2,1,8,north_subregion | the_north_subregion
+resource_conservation_district,2,1,,8,rcd | resource_conservation_district
+stakeholder_engagement_plan,3,2,1,8,sep | stakeholder_engagement_plan | the_stakeholder_engagement_plan
+tuolumne_river,2,2,1,8,tuolumne_river | the_tuolumne_river
+federal_emergency_management_agency,2,1,,7,fema | the_federal_emergency_management_agency
+north_bay_water_reuse_authority,2,1,,7,nbwra | the_north_bay_water_reuse_authority
+pajaro_river_watershed,2,2,1,7,pajaro_river_watershed | the_pajaro_river_watershed
+santa_clara_valley,2,2,1,7,santa_clara_valley | the_santa_clara_valley
+california_water_plan,3,2,1,6,cwp | california_water_plan | the_california_water_plan
+census,2,1,,6,census | us_census
+coordinating,2,2,1,6,coordinating | the_coordinating
+los_vaqueros_reservoir,4,4,0.75,6,los_vaqueros_reservoir | los_vaqueros_reservoir_expansion | the_los_vaqueros_reservoir | the_los_vaqueros_reservoir_expansion
+national_research_council,2,1,,6,nrc | the_national_research_council
+plant,2,0,,6,plant | the_plant
+region_acceptance_process,2,1,,6,rap | the_region_acceptance_process
+resource_management_strategy,2,1,,6,rms | resource_management_strategy
+sonoma_creek_watershed,2,2,1,6,sonoma_creek_watershed | the_sonoma_creek_watershed
+fish_and_wildlife_service,2,1,,6,usfws | us_fish_and_wildlife_service
+water_pollution_control_plant,2,1,,6,wpcp | water_pollution_control_plant
+guadalupe_river,2,2,1,5,guadalupe_river | the_guadalupe_river
+national_flood_insurance_program,2,1,,5,nfip | the_national_flood_insurance_program
+south_bay_aqueduct,2,2,1,5,south_bay_aqueduct | the_south_bay_aqueduct
+san_francisco_san_francisco_san_francisco_san_francisco_san_francisco_san_francisco_bay_area_integrated_regional_water_management_plan_coordinating_committee,2,2,0.25,5,the_bairwmp_coordinating_committee | the_san_francisco_bay_area_irwmp_coordinating_committee
+basin_advisory_panel,2,1,,4,bap | the_basin_advisory_panel
+san_francisco_san_francisco_san_francisco_san_francisco_san_francisco_san_francisco_san_francisco_bay_area_integrated_regional_water_management_plan,3,3,0.666666666666667,4,bay_area_irwm_plan | the_bay_area_irwm_plan | the_san_francisco_bay_area_irwm_plan
+bureau_of_reclamation,2,1,,4,bureau_of_reclamation | usbr
+drinking_water_program,2,1,,4,dwp | the_drinking_water_program
+electrical_conductivity,2,1,,4,ec | electrical_conductivity
+hetch_hetchy_reservoir,2,2,1,4,hetch_hetchy_reservoir | the_hetch_hetchy_reservoir
+irwm_plan_update,3,3,0.25,4,irwm_plan_update | the_irwmp_update | the_irwm_plan_update
+joint_powers_authority,2,1,,4,jpa | joint_powers_authority
+livermore_valley,2,2,1,4,livermore_valley | the_livermore_valley
+northern_california_salinity_coalition,2,1,,4,ncsc | the_northern_california_salinity_coalition
+national_marine_fisheries_service,2,1,,4,nmfs | the_national_marine_fisheries_service
+natural_resources_conservation_service,2,1,,4,nrcs | the_natural_resources_conservation_service
+senate_bill_375,2,2,0.25,4,sb_375 | senate_bill_375
+solano_county_water_agency,2,2,1,4,solano_county_water_agency | the_solano_county_water_agency
+sonoma_volcanics,2,2,1,4,sonoma_volcanics | the_sonoma_volcanics
+south_bay_shoreline_study,2,2,1,4,south_bay_shoreline_study | the_south_bay_shoreline_study
+sonoma_valley_salt_and_nutrient_management_plan,2,2,0.285714285714286,4,the_sonoma_valley_snmp | the_sonoma_valley_salt_and_nutrient_management_plan
+water_resources_development_act,2,1,,4,the_water_resources_development_act | wrda
+alameda_countywide_clean_water_program,2,2,1,3,alameda_countywide_clean_water_program | the_alameda_countywide_clean_water_program
+amah_mutsun,2,2,1,3,amah_mutsun | the_amah_mutsun
+basin_plan_amendment,2,2,1,3,basin_plan_amendment | the_basin_plan_amendment
+bay_mud,2,2,1,3,bay_mud | the_bay_mud
+california_urban_water_conservation_council,2,1,,3,cuwcc | the_california_urban_water_conservation_council
+coast_range,2,2,1,3,coast_range | the_coast_range
+conservation_lands_network,2,2,1,3,conservation_lands_network | the_conservation_lands_network
+federated_indians_of_grayton_rancheria,2,1,,3,figr | the_federated_indians_of_grayton_rancheria
+intergovernmental_panel_on_climate_change,2,1,,3,ipcc | intergovernmental_panel_on_climate_change
+monterey_bay,2,2,1,3,monterey_bay | the_monterey_bay
+santa_clara_valley_groundwater_basin_watershed_management_initiative,2,1,,3,scbwmi | santa_clara_basin_wmi
+san_francisco_bay_institute,2,1,,3,sfei | the_san_francisco_estuary_institute
+san_francisco_bay_estuary,3,3,0.8,3,san_francisco_bay_estuary | the_san_francisco_bay_delta_estuary | the_san_francisco_bay_estuary
+san_francisco_bay_plan,2,2,1,3,san_francisco_bay_plan | the_san_francisco_bay_plan
+water_board,2,2,1,3,the_water_board | water_board
+website_committee,2,2,1,3,website_committee | the_website_committee
+sacramento_san_joaquin_delta_conservation_plan,2,2,1,2,bay_delta_conservation_plan | the_bay_delta_conservation_plan
+clean_estuary_partnership,2,1,,2,cep | the_clean_estuary_partnership
+california_environmental_resources_evaluation_system,2,1,,2,ceres | the_california_environmental_resources_evaluation_system
+city_of_sunnyvale,2,2,1,2,city_of_sunnyvale | the_city_of_sunnyvale
+coast_ranges,2,2,1,2,coast_ranges | the_coast_ranges
+collaboration_plan,2,2,1,2,collaboration_plan | the_collaboration_plan
+contra,2,0,,2,contra | the_contra
+department_of_public_works,2,1,,2,dpw | the_department_of_public_works
+east_bay_municipal_utilities_district,2,2,1,2,east_bay_municipal_utilities_district | the_east_bay_municipal_utilities_district
+government_code,2,2,1,2,government_code | the_government_code
+groundwater_management_program,2,2,1,2,groundwater_management_program | the_groundwater_management_program
+groundwater_monitoring_plan,2,2,1,2,groundwater_monitoring_plan | the_groundwater_monitoring_plan
+master_plan,2,2,1,2,master_plan | the_master_plan
+napa_sonoma_lowlands,2,2,1,2,napa_sonoma_lowlands | the_napa_sonoma_lowlands
+national,2,0,,2,national | the_national
+california_ocean_protection_council,2,2,0.75,2,ocean_protection_council | the_california_ocean_protection_council
+resource_management_strategies,2,2,1,2,resource_management_strategies | the_resource_management_strategies
+senate_bill_x7_7,2,2,0.4,2,sb_x7_7 | senate_bill_x7_7
+sacramento_river,2,2,1,2,sacramento_river | the_sacramento_river
+san_francisco_bay_area_conservancy_program,2,2,1,2,san_francisco_bay_area_conservancy_program | the_san_francisco_bay_area_conservancy_program
+san_francisco_bay_trail,2,2,1,2,san_francisco_bay_trail | the_san_francisco_bay_trail
+san_francisco_bay_water_trail,2,2,1,2,san_francisco_bay_water_trail | the_san_francisco_bay_water_trail
+semitropic_water_storage_district_gsa,2,2,1,2,semitropic_water_storage_district | the_semitropic_water_storage_district
+stakeholder_engagement_planning_workshop,2,2,1,2,stakeholder_engagement_planning_workshop | the_stakeholder_engagement_planning_workshop
+sustainable_communities_strategy,2,2,1,2,sustainable_communities_strategy | the_sustainable_communities_strategy
+total_maximum_daily_load,2,1,,2,tmdl | total_maximum_daily_load
+watershed_management,2,1,,2,wm | watershed_management
+watershed_management_initiative,2,2,1,2,watershed_management_initiative | the_watershed_management_initiative
