@@ -177,7 +177,9 @@ if (!identical(names(dict_ents[[1]]$pattern[[1]]), "ORTH")) {
        "patterns; capitalized ruler terms would never match. Install the ",
        "fixed textNet.")
 }
-dict_ents <- c(dict_ents, textNet::build_structural_org_patterns())
+# Structural patterns ("Department of X", "X County Water District") only
+# catch organizations, so they share spaCy's ORG label.
+dict_ents <- c(dict_ents, textNet::build_structural_org_patterns(label = "ORG"))
 
 # === RUN PARSING ===
 parsed <- textNet::parse_text_trf(
@@ -220,7 +222,7 @@ keptentities <- c("PERSON",
                   "LOC", "PRODUCT",
                   "EVENT", "WORK_OF_ART",
                   "LAW", "LANGUAGE",
-                  "PARTIES", "CUSTOM", "PATTERN")
+                  "PARTIES", "CUSTOM")
 
 extract_dir <- "tijuanabox/core_data/raw_extracted_networks"
 for (m in seq_along(projects)) {
