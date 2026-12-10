@@ -83,15 +83,14 @@ to_concat <- function(x) stringr::str_replace_all(x, "-|\\s", "_")
 # Returns a flat character vector of every candidate entity surface in a
 # dictionary (canonical + all aliases), space-separated so the entity ruler
 # matches raw PDF text; the parse step filters to multi-word terms
-# afterwards. gov_entities_dict stores Agency names with underscores
-# ("Army_Corps_of_Engineers"), so those are converted to spaces here.
+# afterwards.
 load_dict_terms <- function(f) {
   if (!file.exists(f)) { warning("Missing dictionary: ", f); return(character(0)) }
   d <- read.csv(f, stringsAsFactors = FALSE)
   if ("all_names" %in% names(d)) {
     unlist(strsplit(d$all_names, split = "|", fixed = TRUE))
   } else if (all(c("Agency", "Abbr") %in% names(d))) {
-    unique(c(gsub("_", " ", d$Agency), d$Abbr))
+    unique(c(d$Agency, d$Abbr))
   } else {
     warning("Unknown dictionary schema (", f,
             "): expected 'all_names' or Agency+Abbr")
@@ -166,15 +165,20 @@ load_dict_labels <- function(f, key) {
       type         = type,
       is_canonical = unlist(lapply(parts, function(p) seq_along(p) == 1L)))
   } else if (all(c("Agency", "Abbr") %in% names(d))) {
+    # No type column; the gov dict also lists statutes (SGMA, CEQA, NEPA),
+    # so a name whose last word marks a law is a statute, abbreviation too.
+    agency <- d$Agency
+    type   <- ifelse(head_word_labels(agency) %in% "LAW", "statute", NA_character_)
     dt <- data.table::data.table(
-      term         = c(gsub("_", " ", d$Agency), d$Abbr),
-      type         = NA_character_,
+      term         = c(agency, d$Abbr),
+      type         = c(type, type),
       is_canonical = rep(c(TRUE, FALSE), each = nrow(d)))
   } else {
     warning("Unknown dictionary schema (", f,
             "): expected 'all_names' or Agency+Abbr")
     return(NULL)
   }
+  dt[, term := stringr::str_squish(term)]
   dt[, label := data.table::fcoalesce(unname(DICT_TYPE_SPACY_LABELS[type]),
                                       unname(DICT_SPACY_LABELS[key]))]
   dt[!is.na(term) & nzchar(term), .(term, label, is_canonical)]

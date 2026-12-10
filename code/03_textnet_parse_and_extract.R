@@ -120,7 +120,8 @@ if (length(regional_json_files) > 0) {
 }
 
 # --- 4. Compose entity ruler: multi-word terms only ---
-all_terms <- unique(c(global_terms, mined_names, regional_terms))
+# str_squish() also clears stray non-breaking spaces ("NOAA\u00a0").
+all_terms <- unique(stringr::str_squish(c(global_terms, mined_names, regional_terms)))
 all_terms <- all_terms[!is.na(all_terms) & nzchar(all_terms)]
 all_terms <- all_terms[stringr::str_count(all_terms, "\\s+") >= 1]
 
@@ -162,24 +163,36 @@ message("Entity ruler: ", nrow(ruler), " unique multi-word term(s): ",
         paste(ruler[, .N, by = label][order(-N), paste0(label, " ", N)],
               collapse = ", "))
 
+# Plain-string (phrase) patterns: spaCy tokenizes each term with the same
+# tokenizer it runs on the text, so "Valley-East", "Co.", "Governor's" and
+# "(SPRINGHILL)" split exactly as they do in a plan. whole_word_only = TRUE
+# would instead split terms on whitespace only, and ~15% of dictionary terms
+# (any with a hyphen, period, apostrophe, comma or bracket) could never match.
+# Phrase matches compare exact token text, so they stay case-sensitive and
+# whole-token.
 dict_ents <- unlist(Map(function(tt, lab)
   entity_specify(tt,
                  case_sensitive  = TRUE,
-                 whole_word_only = TRUE,
+                 whole_word_only = FALSE,
                  entity_label    = lab),
   split(ruler$term, ruler$label), sort(unique(ruler$label))),
   recursive = FALSE, use.names = FALSE)
-# textNet <= 1.1.1.9000 wrote case-sensitive terms under spaCy's LOWER
-# attribute, which compares against the lowercased token, so no capitalized
-# term could ever match. Case-sensitive patterns must use ORTH.
-if (!identical(names(dict_ents[[1]]$pattern[[1]]), "ORTH")) {
-  stop("textNet::entity_specify(case_sensitive = TRUE) does not emit ORTH ",
-       "patterns; capitalized ruler terms would never match. Install the ",
-       "fixed textNet.")
+if (!is.character(dict_ents[[1]]$pattern) ||
+    !identical(dict_ents[[1]]$pattern, split(ruler$term, ruler$label)[[1]][1])) {
+  stop("textNet::entity_specify(whole_word_only = FALSE) no longer emits the ",
+       "term as a case-preserved string pattern; check the textNet version.")
 }
 # Structural patterns ("Department of X", "X County Water District") only
-# catch organizations, so they share spaCy's ORG label.
-dict_ents <- c(dict_ents, textNet::build_structural_org_patterns(label = "ORG"))
+# catch organizations, so they share spaCy's ORG label. Their leading
+# title-case tokens would also take a sentence-initial "The"/"A"/"An", and that
+# longer span then beat the dictionary term ("The Board of Forestry and Fire"
+# over "Board of Forestry and Fire Protection"), so the leading tokens exclude
+# determiners.
+structural <- lapply(textNet::build_structural_org_patterns(label = "ORG"), function(p) {
+  p$pattern[[1]]$LOWER <- list(NOT_IN = list("the", "a", "an"))
+  p
+})
+dict_ents <- c(dict_ents, structural)
 
 # === RUN PARSING ===
 parsed <- textNet::parse_text_trf(
