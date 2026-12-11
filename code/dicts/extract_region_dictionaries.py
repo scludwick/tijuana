@@ -1,7 +1,8 @@
 """
 extract_region_dictionaries.py
 -------------------------------
-Scans raw text files (plan_txts_raw/) for acronym and glossary sections,
+Scans layout-preserved raw page text (plan_txts_raw_pages/) for acronym and
+glossary sections,
 extracts terms via Claude API, and writes a flat JSON term list per
 Region_Year.
 
@@ -26,21 +27,18 @@ Usage:
     (run from the repo root, i.e. the folder containing tijuanabox/)
 
 Requirements:
-    pip install anthropic
+    pip install anthropic pyarrow
     ANTHROPIC_API_KEY environment variable must be set
 """
 
-import csv
 import json
 import os
 import re
-import sys
 import traceback
 from collections import defaultdict
 
-csv.field_size_limit(sys.maxsize)
-
 import anthropic
+import pyarrow.parquet as pq
 
 # === FLAGS (env-overridable; shares CLOBBER/TESTING with the R steps' _config.R) ===
 def _env_bool(name, default=False):
@@ -51,7 +49,8 @@ TESTING = _env_bool("TESTING")   # TESTING=1 restricts to a small subset
 CLOBBER = _env_bool("CLOBBER")   # CLOBBER=1 to overwrite existing dict files
 
 # === PATHS ===
-TXT_DIR  = "tijuanabox/core_data/plan_txts_raw"
+# Layout-preserved page text keeps glossary tables' "ACR    Long Form" columns
+TXT_DIR  = "tijuanabox/core_data/plan_txts_raw_pages"
 DICT_DIR = "tijuanabox/core_data/dictionaries"
 
 os.makedirs(DICT_DIR, exist_ok=True)
@@ -85,7 +84,7 @@ def group_files_by_region_year(txt_dir):
     """Return dict mapping Region_Year key -> sorted list of file paths."""
     groups = defaultdict(list)
     for fname in sorted(os.listdir(txt_dir)):
-        if not fname.endswith(".txt"):
+        if not fname.endswith(".parquet"):
             continue
         m = REGION_YEAR_RE.match(fname)
         if m:
@@ -95,17 +94,10 @@ def group_files_by_region_year(txt_dir):
     return dict(groups)
 
 
-def read_pages(txt_path):
-    """Read a plan_txts_raw .txt file into a list of (page_num, text) tuples."""
-    pages = []
-    with open(txt_path, encoding="utf-8", errors="replace") as f:
-        reader = csv.DictReader(f, delimiter="\t")
-        for row in reader:
-            try:
-                pages.append((int(row["page"]), row.get("text") or ""))
-            except (KeyError, ValueError):
-                pass
-    return pages
+def read_pages(path):
+    """Read a plan_txts_raw_pages parquet into a list of (page_num, text) tuples."""
+    t = pq.read_table(path, columns=["page", "raw_text"]).to_pydict()
+    return [(int(p), x or "") for p, x in zip(t["page"], t["raw_text"])]
 
 
 def find_section_pages(pages):

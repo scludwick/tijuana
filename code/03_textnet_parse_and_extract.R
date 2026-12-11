@@ -182,25 +182,26 @@ if (!is.character(dict_ents[[1]]$pattern) ||
   stop("textNet::entity_specify(whole_word_only = FALSE) no longer emits the ",
        "term as a case-preserved string pattern; check the textNet version.")
 }
-# Structural patterns ("Department of X", "X County Water District") only
-# catch organizations, so they share spaCy's ORG label. Their leading
-# title-case tokens would also take a sentence-initial "The"/"A"/"An", and that
-# longer span then beat the dictionary term ("The Board of Forestry and Fire"
-# over "Board of Forestry and Fire Protection"), so the leading tokens exclude
-# determiners.
-structural <- lapply(textNet::build_structural_org_patterns(label = "ORG"), function(p) {
-  p$pattern[[1]]$LOWER <- list(NOT_IN = list("the", "a", "an"))
-  p
-})
-dict_ents <- c(dict_ents, structural)
+# Structural patterns ("California Department of X", "X Board of Y") only
+# catch organizations, so they share spaCy's ORG label. textNet runs them right
+# after NER, where a match can join or relabel spaCy's entities ("United States"
+# + "Department of Agriculture") but never shorten one, and the dictionary
+# ruler runs after them, so exact terms always win. Up to 5 leading words
+# (textNet's default is 2): on the corpus a cap of 2 truncated ~23% of matches
+# ("Tijuana River Valley Board" -> "River Valley Board"), 5 truncates ~1%, and
+# past 5 matches are mostly run-ons.
+structural <- textNet::build_structural_org_patterns(label = "ORG",
+                                                     max_preceding = 5L)
 
 # === RUN PARSING ===
+# textNet finds Python through RETICULATE_PYTHON before reticulate starts
+Sys.setenv(RETICULATE_PYTHON = ret_path)
 parsed <- textNet::parse_text_trf(
-  ret_path,
   text_list             = texts,
   parsed_filenames      = parse_fileloc,
   overwrite             = CLOBBER,
   entity_ruler_patterns = dict_ents,
+  structural_patterns   = structural,
   overwrite_ents        = TRUE,
   ruler_position        = "after",
   custom_entities       = list(PARTIES = parties)
