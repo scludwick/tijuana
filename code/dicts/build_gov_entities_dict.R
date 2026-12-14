@@ -6,9 +6,10 @@
 # Each output row has three columns:
 #   - State   : "federal", "California", "local", or empty (cross-cutting concept
 #               acronyms like DAC, PRISM, NCCAG, GWMP). Kept so the downstream
-#               code can recognize which agencies get a California_ prefix alias.
-#   - Agency  : canonical agency name, hyphens/spaces converted to underscores
-#               to match spaCy entity-tokenization conventions.
+#               code can recognize which agencies get a "California " prefix.
+#   - Agency  : canonical agency name, in natural form ("Army Corps of
+#               Engineers"). Step 3 feeds names to the entity ruler as-is;
+#               step 4 underscore-joins them via to_concat() when it loads them.
 #   - Abbr    : an alias for Agency (acronym, alternative name, etc.). One
 #               agency can appear in multiple rows with different Abbr values;
 #               the disambiguator treats each as an alias of the canonical Agency.
@@ -35,8 +36,8 @@
 #
 # CA-only scope: we analyze only California GSPs, so non-CA, non-federal,
 # non-local base rows are filtered out. State column is preserved on output
-# because the California-prefix duplication step (a CA-row alias
-# California_<Agency>) depends on it.
+# because the California-prefix step (a CA-row canonical "California <Agency>")
+# depends on it.
 #
 # Run from core_code/dicts/ (the sibling build_water_*_dictionary notebooks use
 # the same "DICTS_DIR <- '.'" convention).
@@ -102,13 +103,13 @@ orgs_reordered <- sapply(seq_along(spl), function(i) {
   }
 })
 orgs_with_commas <- sapply(orgs_reordered, function(x) paste(x, collapse = ", "))
-orgs_underscore  <- sapply(strsplit(orgs_with_commas, ",*\\s+"),
-                           function(x) paste(x, collapse = "_"))
-govtbl$Agency <- orgs_underscore
+govtbl$Agency <- sapply(strsplit(orgs_with_commas, ",*\\s+"),
+                        function(x) paste(x, collapse = " "))
 
-# Drop rows whose Agency is just an uppercase acronym (case-sensitive). The
-# customabbr table provides proper canonical expansions for the ones we care about.
-govtbl <- govtbl[-grep("(\\b*[A-Z]+\\b*)", govtbl$Agency), ]
+# Drop rows whose Agency is just an acronym (no lowercase letters; some carry
+# stray control characters, e.g. "\bUSGS\b"). The customabbr table provides
+# proper canonical expansions for the ones we care about.
+govtbl <- govtbl[!grepl("^[^a-z]+$", govtbl$Agency, perl = TRUE), ]
 govtbl <- govtbl[order(govtbl$Agency), ]
 cat(sprintf("after prefix strip + reorder + acronym drop: %d rows\n", nrow(govtbl)))
 
@@ -117,52 +118,53 @@ cat(sprintf("after prefix strip + reorder + acronym drop: %d rows\n", nrow(govtb
 # misplaced as full names), duplicate other rows, or are unofficial spellings.
 # The customabbr table covers the right canonical for each in the next step.
 drop_agencies <- c(
-  "Agriculture_Department",
-  "Archives_National_Archives_and_Records_Administration",
-  "Bureau_of_Alcohol_and_Tobacco_Tax_and_Trade",
-  "Alcohol_Tobacco_Firearms_and_Explosives_Bureau",
-  "Bureau_of_Consumer_Financial_Protection",
-  "Bureau_of_the_Census",
-  "Energy_Commission",
-  "Governor’s_Office_of_Business_and_Economic_Development",
-  "Office_of_Statewide_Health_Planning_and_Development",
+  "Agriculture Department",
+  "Archives National Archives and Records Administration",
+  "Bureau of Alcohol and Tobacco Tax and Trade",
+  "Alcohol Tobacco Firearms and Explosives Bureau",
+  "Bureau of Consumer Financial Protection",
+  "Bureau of the Census",
+  "Energy Commission",
+  "Governor’s Office of Business and Economic Development",
+  "Office of Statewide Health Planning and Development",
   "CDC",
-  "Commerce_Department",
+  "Commerce Department",
   "Consumer Services, and Housing Agency California Business",
-  "Department_of_Transportation",
-  "Defense_Department",
-  "Energy_Department",
-  "Education_Department",
-  "Environmental_Protection_Agency",
-  "Department_of_Veterans_Affairs",
-  "Fair_Housing_and_Equal_Opportunity",
-  "Fannie_Mae", "Freddie_Mac", "Ginnie_Mae",
-  "Health_and_Human_Services_Department",
-  "Homeland_Security_Department",
-  "Indian_Affairs",
-  "Interior_Department",
+  "Department of Transportation",
+  "Defense Department",
+  "Energy Department",
+  "Education Department",
+  "Environmental Protection Agency",
+  "Department of Veterans Affairs",
+  "Fair Housing and Equal Opportunity",
+  "Fannie Mae", "Freddie Mac", "Ginnie Mae",
+  "Health and Human Services Department",
+  "Homeland Security Department",
+  "Indian Affairs",
+  "Interior Department",
   "Interpol",
-  "Justice_Department",
-  "Kennedy_Center",
-  "Labor_Department",
+  "Justice Department",
+  "Kennedy Center",
+  "Labor Department",
   "NASA",
-  "Archives_National_Archives_and_Records_Administration",
-  "National_Library_of_Agriculture",
+  "Archives National Archives and Records Administration",
+  "National Library of Agriculture",
   "NationalMarineFisheriesService",
-  "NOAA_Fisheries",
-  "Northwest_Power_Planning_Council",
+  "NOAA Fisheries",
+  "Northwest Power Planning Council",
   "NRC",
-  "Office_for_Civil_Rights_Department_of_Health_and_Human_Services",
-  "Office_of_Health_Information_Integrity",
-  "Open_World_Leadership_Center",
-  "Presidential_Scholars_Commission",
-  "Prisoner_of_War_and_Missing_in_Action_Accounting_Agency",
-  "Science_Office",
-  "Treasury_Department",
-  "Veterans_Affairs_Department",
-  "and_Geologists_Board_of_Professional_Engineers_Land_Surveyors",
-  "and_Suisun_Board_of_Pilot_Commissioners_for_the_Bays_of_San_Francisco_San_Pablo",
-  "House_of_Representatives",
+  "Office for Civil Rights Department of Health and Human Services",
+  "Office of Health Information Integrity",
+  "Open World Leadership Center",
+  "Presidential Scholars Commission",
+  "Prisoner of War and Missing in Action Accounting Agency",
+  "Science Office",
+  "Treasury Department",
+  "Veterans Affairs Department",
+  "and Geologists Board of Professional Engineers Land Surveyors",
+  "and Suisun Board of Pilot Commissioners for the Bays of San Francisco San Pablo",
+  "House of Representatives",
+  "Indoor Air Quality",
   "Senate"
 )
 govtbl <- govtbl[!(govtbl$Agency %in% drop_agencies), ]
@@ -191,6 +193,11 @@ govtbl$Abbr <- ifelse(is.na(govtbl$Abbr), NA,
            substr(govtbl$Abbr, 2, nchar(govtbl$Abbr) - 1),
            govtbl$Abbr)))
 
+# Natural form for hyphenated names: "National Central Bureau - Interpol" ->
+# "National Central Bureau-Interpol", matching the curated table.
+govtbl$Agency <- str_replace_all(govtbl$Agency, "\\s+-\\s+", "-")
+govtbl$Abbr   <- str_replace_all(govtbl$Abbr,   "\\s+-\\s+", "-")
+
 govtbl <- govtbl %>% distinct()
 
 # If an agency has both no-Abbr and yes-Abbr rows, drop the no-Abbr orphans.
@@ -200,7 +207,7 @@ noabbr  <- noabbr[!(noabbr$Agency %in% yesabbr$Agency), ]
 govtbl  <- rbind(yesabbr, noabbr)
 
 # Specific known disambiguator conflict: NRC also abbreviates other orgs.
-govtbl <- govtbl[!(govtbl$Agency == "Nuclear_Regulatory_Commission" & govtbl$Abbr == "NRC"), ]
+govtbl <- govtbl[!(govtbl$Agency == "Nuclear Regulatory Commission" & govtbl$Abbr == "NRC"), ]
 cat(sprintf("after dedup + orphan drop: %d rows\n", nrow(govtbl)))
 
 # === 6. Validate: no two agencies can share the same Abbr ===
@@ -212,21 +219,19 @@ if (sum(dups) > 0) {
 }
 cat("abbreviation uniqueness check passed\n")
 
-# === 7. Add California_<Agency> aliases for California rows ===
-# So that California_Department_of_Water_Resources appearing in a plan
-# disambiguates back to the canonical Department_of_Water_Resources row.
-calif_dupl <- govtbl %>% filter(State == "California")
-calif_dupl$Abbr <- paste0("California_", calif_dupl$Agency)
+# === 7. Add "California <Agency>" canonicals for California rows ===
+# The prefixed name becomes the canonical and the bare name its alias, so
+# "Department of Water Resources" in a plan resolves to "California Department
+# of Water Resources". Abbreviations keep pointing at the bare name; step 4
+# follows the chain (CARB -> Air Resources Board -> California Air Resources
+# Board). One row per agency, however many abbreviations it has.
+calif_dupl <- govtbl %>% filter(State == "California") %>%
+  distinct(State, Agency) %>%
+  mutate(Abbr = Agency, Agency = paste0("California ", Agency))
 cat(sprintf("California prefix aliases to add: %d rows\n", nrow(calif_dupl)))
 
-# === 8. Normalize hyphens and whitespace to underscores ===
-# spaCy treats hyphens and whitespace as token separators, so the canonical
-# forms used by the disambiguator have to be already underscore-joined.
-ix <- which(grepl("-|\\s", govtbl$Agency, perl = TRUE))
-govtbl$Agency[ix] <- str_replace_all(govtbl$Agency[ix], "-|\\s", "_")
-ix <- which(grepl("-|\\s", govtbl$Abbr, perl = TRUE))
-govtbl$Abbr[ix]   <- str_replace_all(govtbl$Abbr[ix], "-|\\s", "_")
-
+# === 8. Append the California-prefix canonicals ===
+# Names stay in natural form; step 4's to_concat() does the underscore-joining.
 govtbl <- rbind(govtbl, calif_dupl)
 cat(sprintf("after California-prefix rbind: %d rows\n", nrow(govtbl)))
 
@@ -234,6 +239,6 @@ cat(sprintf("after California-prefix rbind: %d rows\n", nrow(govtbl)))
 # Dictionary CSVs are kept in natural format (readable; easier to hand-curate
 # and inspect). Step 4 applies textNet::clean_entities() at load time to
 # normalize entity strings to match what step 3's spaCy parse produces.
-write.csv(govtbl, OUT_CSV, row.names = FALSE, na = "")
+fwrite(govtbl, OUT_CSV, na = "")
 cat(sprintf("wrote %s (%d rows)\n", OUT_CSV, nrow(govtbl)))
 print(table(govtbl$State, useNA = "ifany"))

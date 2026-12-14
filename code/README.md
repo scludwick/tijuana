@@ -29,12 +29,12 @@ loaders, etc.) — both sourced, not run, so they carry no number.
 | Script | Language | Description |
 |--------|----------|-------------|
 | `00_scraping.R` | R | Downloads IRWM plan PDFs from URLs in `planlinks.csv` into `tijuanabox/core_data/plan_pdfs/` with Region_Year filename prefixes. Filenames are sanitized (spaces → underscores) at download time. |
-| `01_pdftotext.py` | Python | Converts PDFs in `plan_pdfs/` to two artifacts: a TSV (`page\ttext`) in `plan_txts_raw/`, and a **newline-preserved per-page parquet** (`page`, `raw_text`) in `plan_txts_raw_pages/`. The latter mirrors kings step1's raw-pages artifact and feeds the disambiguation step's front-matter acronym parser, which needs the original "ACR    Long Form" column layout. Poppler `pdftotext` CLI with tesseract OCR fallback. A normal rerun backfills `plan_txts_raw_pages/` for PDFs converted before this artifact existed. |
+| `01_pdftotext.py` | Python | Converts PDFs in `plan_pdfs/` to two artifacts: a **reading-order** TSV (`page\ttext`, `pdftotext` without `-layout`, so two-column pages aren't interleaved) in `plan_txts_raw/`, read by step 02; and a **layout-preserved per-page parquet** (`page`, `raw_text`, `source`) in `plan_txts_raw_pages/`, which mirrors kings step1's raw-pages artifact and feeds the front-matter acronym parser and `extract_region_dictionaries.py`, both of which need the original "ACR    Long Form" column layout. Pages with an empty text layer get a cheap low-resolution image check first: blank pages and figures, maps, photos and colour charts are skipped, and only pages that look like scanned text are OCR'd (`pdftoppm` + `tesseract` CLI, parallel per page). Pages whose text layer is garbled (font with no Unicode map) are OCR'd too. OCR output that is mostly non-dictionary words (lab reports, data tables, line charts) is discarded. `source` records what happened to each page (`text`, `ocr`, `ocr_garbled`, `ocr_rejected`, `figure`, `blank`, …). Outputs carry a version tag, so a normal rerun rebuilds any written by an older version of the script (or without OCR). `OCR=0` skips OCR. |
 | `02_cleaningtxt.py` | Python | Filters non-prose pages (maps, figures, tables, TOCs) from the raw TSVs via density heuristics (punctuation, numeric, whitespace, length). Outputs cleaned parquet files to `plan_txts_clean/`; row count is preserved so pages still align with the source PDF. |
-| `03_textnet_parse_and_extract.R` | R | Loads cleaned parquet text, builds a spaCy entity ruler from all six dictionaries in `code/dicts/` (via the schema-aware loader in `utils.R`) **plus deterministically doc-mined acronym full-names** (front-matter glossaries + in-text parentheticals, via `mine_acronyms()`), plus any optional per-Region_Year JSON dicts, runs spaCy `en_core_web_trf` via textNet, groups parsed output by Region_Year, and extracts entity co-occurrence networks. Outputs one RDS per Region_Year to `raw_extracted_networks/` plus a combined `raw_extracts.RDS`. Requires the `spacy-env` conda env. |
+| `03_textnet_parse_and_extract.R` | R | Loads cleaned parquet text, builds a spaCy entity ruler from all six dictionaries in `code/dicts/` (via the schema-aware loader in `utils.R`) **plus deterministically doc-mined acronym full-names** (front-matter glossaries + in-text parentheticals, via `mine_acronyms()`), plus any optional per-Region_Year JSON dicts, keeps only proper nouns among the mined/regional terms (`proper_noun_terms()`: a term is dropped if more than `RULER_MAX_LOWER_SHARE` of its corpus occurrences are all-lowercase, e.g. "sea level rise"; dropped and flagged terms go to `core_data/dictionaries/ruler_flagged_terms.csv`), labels each ruler term with a standard spaCy type (`build_dict_labels()`: dictionary terms by dictionary and row type, e.g. water bodies → LOC, infrastructure → FAC, statutes → LAW, everything else ORG; `head_word_labels()`: other terms by last word, e.g. "... District" → ORG, "... Act" → LAW; terms with no label are left to spaCy and listed in `ruler_unlabeled_terms.csv`; textNet's structural organization patterns are also labelled ORG), runs spaCy `en_core_web_trf` via textNet, groups parsed output by Region_Year, and extracts entity co-occurrence networks. Outputs one RDS per Region_Year to `raw_extracted_networks/` plus a combined `raw_extracts.RDS`. Requires the `spacy-env` conda env. |
 | `04_disambiguate_nodelists.R` | R | **Disambiguation pass** (mirrors kings step4). For each Region_Year, builds an alias→canonical map by stacking (1) doc-mined acronyms — the shared `mine_acronyms()` helper (`find_intext_acronyms()` on the clean text + `extract_front_matter_acronyms()` on the raw pages), the same code that enriches the parse step's ruler — pooled across the Region_Year's PDFs, and (2) the alias links from all six dictionaries. Resolves duplicate keys (longest canonical wins), normalizes surfaces via `clean_entities()`, snapshots the pre-disambig name as `raw_entity_name`, then runs `textNet::disambiguate()`. Outputs to `disambiguated_extracted_networks/` plus a combined `disambiguated_extracts.RDS`. |
 | `05_build_igraphs.R` | R | Builds igraph objects from the disambiguated extracts (port of kings step5). Per Region_Year writes a **multiplex** directed graph (one edge per SVO triple, verb attributes preserved) and a **uniplex** weighted graph (parallel edges collapsed, `weight` = count). Drops NA-endpoint edges and <2-letter names; keeps all nodes (no-edge nodes become isolates). Outputs to `igraph_objects/multiplex/` and `igraph_objects/uniplex/`. |
-| `06_audit_pipeline.R` | R | Per-Region_Year retention audit (port of kings audit). Per-PDF stages (PDF pages, clean rows/non-blank) are aggregated up to Region_Year; extract/disambig/graph stages are per Region_Year. Writes `output/pipeline_audit.csv`. Optional QA — run any time after the extract step. |
+| `06_audit_pipeline.R` | R | Per-Region_Year retention audit (port of kings audit). Per-PDF stages (PDF pages; OCR'd, OCR-rejected and skipped pages from step 01; clean rows/non-blank) are aggregated up to Region_Year; extract/disambig/graph stages are per Region_Year. Writes `output/pipeline_audit.csv`. Optional QA — run any time after the extract step. |
 | `XX_find_duplicate_pdfs.py` | Python | **Side utility, not a pipeline stage.** Detects duplicate PDFs within the same Region_Year by MD5 hash; writes a report to `tijuanabox/core_data/duplicate_pdfs.csv`. Run with `--delete` to remove duplicates after manual review (typically right after `00_scraping.R`). |
 
 Unprefixed files in `code/`: `_config.R` and `utils.R` (sourced helpers),
@@ -76,7 +76,7 @@ cd code/dicts && python3 -c "import json;nb=json.load(open('build_water_gsa_dict
 
 ### Per-Region_Year dictionaries (`extract_region_dictionaries.py`) — optional
 
-`code/dicts/extract_region_dictionaries.py` scans the raw text for
+`code/dicts/extract_region_dictionaries.py` scans the layout-preserved raw page text for
 acronym/glossary sections, sends detected pages to the Claude API, and writes a
 flat JSON term list per Region_Year to `tijuanabox/core_data/dictionaries/`. The
 parse step loads these as entity-ruler terms if present.
@@ -157,6 +157,8 @@ the whole pipeline.
 | `TESTING` | `TESTING` | `FALSE` | 01–05 (restrict to the first TESTING_N Region_Years) |
 | `TESTING_N` | `TESTING_N` | `5` | 01–05 (number of Region_Years in the TESTING subset) |
 | `MIN_PAGE_CHARS` | `MIN_PAGE_CHARS` | `200` | 03 (drop short pages before parsing) |
+| `OCR` | — | `1` | 01 (`OCR=0` skips OCR of scanned/garbled pages) |
+| `OCR_WORKERS` | — | CPU cores − 2 | 01 (parallel text extraction + OCR processes) |
 | `PARSE_WORKERS` | `PARSE_WORKERS` | `1` | 03 (`cl` passed to `textnet_extract`) |
 | `SPACY_ENV` | `SPACY_ENV` | `"spacy-env"` | 03 (conda env name or python binary path) |
 | `WRITE_TRIES` | `WRITE_TRIES` | `6` | 01, 02, R `atomic_write` (retry count for cloud-FS write timeouts) |
@@ -175,7 +177,7 @@ CLOBBER=1 python3 code/01_pdftotext.py
 `_config.R` also defines crash-safe `atomic_write()` / `atomic_saveRDS()` (outputs
 go to a `.tmp` file and are renamed on success, so an interrupted run never leaves
 a half-written file that a later rerun would skip). `utils.R` adds the dictionary
-loaders (`DICT_KEYS`, `load_dict_terms`, `load_alias_pairs`, `build_global_dict`),
+loaders (`DICT_KEYS`, `load_dict_terms`, `load_alias_pairs`, `build_global_dict`, `build_dict_labels`, `head_word_labels`),
 the shared `mine_acronyms()` (used by both the parse and disambiguation steps),
 and `region_year_key()`.
 

@@ -120,24 +120,88 @@ if (length(regional_json_files) > 0) {
 }
 
 # --- 4. Compose entity ruler: multi-word terms only ---
-all_terms <- unique(c(global_terms, mined_names, regional_terms))
+# str_squish() also clears stray non-breaking spaces ("NOAA\u00a0").
+all_terms <- unique(stringr::str_squish(c(global_terms, mined_names, regional_terms)))
 all_terms <- all_terms[!is.na(all_terms) & nzchar(all_terms)]
 all_terms <- all_terms[stringr::str_count(all_terms, "\\s+") >= 1]
-message("Entity ruler: ", length(all_terms), " unique multi-word term(s)")
 
-dict_ents <- entity_specify(all_terms,
-                            case_sensitive = TRUE,
-                            whole_word_only = TRUE,
-                            entity_label = "DICT")
-dict_ents <- c(dict_ents, textNet::build_structural_org_patterns())
+# --- 5. Proper nouns only ---
+# Drops common concepts ("sea level rise", "Best Management Practices") that
+# the acronym miner and optional regional dicts contribute; see
+# proper_noun_terms() in utils.R. Curated dictionary terms are never dropped
+# automatically (the test misfires on a few real names like "Valley Water"),
+# but ones it flags are listed alongside the dropped terms so the CSVs can be
+# cleaned by hand.
+pn <- proper_noun_terms(all_terms, clean_texts,
+                        max_lower_share = RULER_MAX_LOWER_SHARE)
+pn[, source := data.table::fifelse(term %in% global_terms, "dictionary",
+                 data.table::fifelse(term %in% mined_names, "mined", "regional"))]
+flagged_path <- "tijuanabox/core_data/dictionaries/ruler_flagged_terms.csv"
+dir.create(dirname(flagged_path), showWarnings = FALSE, recursive = TRUE)
+data.table::fwrite(pn[keep == FALSE][order(source, -lower_share)], flagged_path)
+n_dict_flagged <- pn[keep == FALSE & source == "dictionary", .N]
+pn[source == "dictionary", keep := TRUE]
+message("Proper-noun filter dropped ", sum(!pn$keep), " of ", nrow(pn),
+        " term(s); kept ", n_dict_flagged,
+        " flagged curated-dictionary term(s); see ", flagged_path)
+all_terms <- pn[keep == TRUE, term]
+
+# --- 6. spaCy labels ---
+# Each term gets a standard spaCy type (ORG, GPE, LOC, FAC, LAW,
+# WORK_OF_ART): dictionary terms from their dictionary and row type, other
+# terms from their last word (see build_dict_labels() / head_word_labels() in
+# utils.R). Terms with no label are left to spaCy's own NER and logged.
+ruler <- data.table::data.table(term = all_terms)
+ruler[build_dict_labels(), on = "term", label := i.label]
+ruler[is.na(label), label := head_word_labels(term)]
+unlabeled_path <- "tijuanabox/core_data/dictionaries/ruler_unlabeled_terms.csv"
+data.table::fwrite(ruler[is.na(label), .(term)], unlabeled_path)
+message("Left ", sum(is.na(ruler$label)), " term(s) with no label to spaCy; see ",
+        unlabeled_path)
+ruler <- ruler[!is.na(label)]
+message("Entity ruler: ", nrow(ruler), " unique multi-word term(s): ",
+        paste(ruler[, .N, by = label][order(-N), paste0(label, " ", N)],
+              collapse = ", "))
+
+# Plain-string (phrase) patterns: spaCy tokenizes each term with the same
+# tokenizer it runs on the text, so "Valley-East", "Co.", "Governor's" and
+# "(SPRINGHILL)" split exactly as they do in a plan. whole_word_only = TRUE
+# would instead split terms on whitespace only, and ~15% of dictionary terms
+# (any with a hyphen, period, apostrophe, comma or bracket) could never match.
+# Phrase matches compare exact token text, so they stay case-sensitive and
+# whole-token.
+dict_ents <- unlist(Map(function(tt, lab)
+  entity_specify(tt,
+                 case_sensitive  = TRUE,
+                 whole_word_only = FALSE,
+                 entity_label    = lab),
+  split(ruler$term, ruler$label), sort(unique(ruler$label))),
+  recursive = FALSE, use.names = FALSE)
+if (!is.character(dict_ents[[1]]$pattern) ||
+    !identical(dict_ents[[1]]$pattern, split(ruler$term, ruler$label)[[1]][1])) {
+  stop("textNet::entity_specify(whole_word_only = FALSE) no longer emits the ",
+       "term as a case-preserved string pattern; check the textNet version.")
+}
+# Structural patterns ("California Department of X", "X Board of Y") only
+# catch organizations, so they share spaCy's ORG label. textNet runs them right
+# after NER, where a match can join or relabel spaCy's entities ("United States"
+# + "Department of Agriculture") but never shorten one, and the dictionary
+# ruler runs after them, so exact terms always win. Up to 5 leading words
+# (textNet's default is 2): on the corpus a cap of 2 truncated ~23% of matches
+# ("Tijuana River Valley Board" -> "River Valley Board"), 5 truncates ~1%, and
+# past 5 matches are mostly run-ons.
+structural <- textNet::build_structural_org_patterns(label = "ORG",
+                                                     max_preceding = 5L)
 
 # === RUN PARSING ===
+# textNet finds Python through RETICULATE_PYTHON before reticulate starts
+Sys.setenv(RETICULATE_PYTHON = ret_path)
 parsed <- textNet::parse_text_trf(
-  ret_path,
   text_list             = texts,
   parsed_filenames      = parse_fileloc,
   overwrite             = CLOBBER,
   entity_ruler_patterns = dict_ents,
+  structural_patterns   = structural,
   overwrite_ents        = TRUE,
   ruler_position        = "after",
   custom_entities       = list(PARTIES = parties)
@@ -172,7 +236,7 @@ keptentities <- c("PERSON",
                   "LOC", "PRODUCT",
                   "EVENT", "WORK_OF_ART",
                   "LAW", "LANGUAGE",
-                  "PARTIES", "CUSTOM", "DICT", "PATTERN")
+                  "PARTIES", "CUSTOM")
 
 extract_dir <- "tijuanabox/core_data/raw_extracted_networks"
 for (m in seq_along(projects)) {

@@ -1,462 +1,448 @@
 State,Agency,Abbr
-federal,Administration_for_Children_and_Families,ACF
-federal,Congress_-_US_Senate,Senate
-federal,Congress_-_US_House_of_Representatives,House_of_Representatives
-federal,Administration_for_Community_Living,ACL
-federal,Administrative_Conference_of_the_United_States,ACUS
-federal,Administrative_Office_of_the_US_Courts,AOUSC
-federal,Advisory_Council_on_Historic_Preservation,ACHP
-federal,Agency_for_Global_Media,USAGM
-federal,Agency_for_Healthcare_Research_and_Quality,AHRQ
-federal,Agency_for_International_Development,USAID
-federal,Agency_for_Toxic_Substances_and_Disease_Registry,ATSDR
-federal,Alcohol_and_Tobacco_Tax_and_Trade_Bureau,TTB
-federal,Alcohol_and_Tobacco_Tax_and_Trade_Bureau,Bureau_of_Alcohol_and_Tobacco_Tax_and_Trade
-federal,Bureau_of_Alcohol_Tobacco_Firearms_and_Explosives,Alcohol_Tobacco_Firearms_and_Explosives_Bureau
-federal,Bureau_of_Alcohol_Tobacco_Firearms_and_Explosives,ATF
-federal,Animal_and_Plant_Health_Inspection_Service,APHIS
-federal,Animal_and_Plant_Health_Inspection_Service,USDA_APHIS
-federal,Animal_and_Plant_Health_Inspection_Service,USDAAPHIS
-federal,National_Archives_and_Records_Administration,Archives_National_Archives_and_Records_Administration
-federal,National_Archives_and_Records_Administration,NARA
-federal,National_Archives_and_Records_Administration,National_Archives
-federal,Center_for_Legislative_Archives,
-federal,Consumer_Financial_Protection_Bureau,Bureau_of_Consumer_Financial_Protection
-federal,Consumer_Financial_Protection_Bureau,CFPB
-federal,Bureau_of_Economic_Analysis,BEA
-federal,Bureau_of_Economic_Analysis,USBEA
-federal,Bureau_of_Justice_Statistics,BJS
-federal,Bureau_of_Land_Management,BLM
-federal,Bureau_of_Land_Management,USBLM
-federal,Bureau_of_Labor_Statistics,BLS
-federal,Bureau_of_Labor_Statistics,USBLS
-federal,Bureau_of_Ocean_Energy_Management,BOEM
-federal,Bureau_of_Reclamation,USBOR
-federal,Bureau_of_Reclamation,USBR
-federal,Bureau_of_Safety_and_Environmental_Enforcement,BSEE
-federal,Census_Bureau,Bureau_of_the_Census
-federal,Census_Bureau,USCB
-California,Agricultural_Labor_Relations_Board,ALRB
-California,Air_Resources_Board,CARB
-California,Alcoholic_Beverage_Control_Appeals_Board,ABCAB
-California,Alcoholic_Beverage_Control_Appeals_Board,ABC_Appeals_Board
-California,Alternative_Energy_and_Advanced_Transportation_Financing_Authority,CAEATFA
-California,Bureau_of_Household_Goods_and_Services,BHGS
-California,Central_Valley_Flood_Protection_Board,CVFPB
-California,Commission_on_Health_and_Safety_and_Workers'_Compensation,CHSWC
-California,Council_on_Criminal_Justice_and_Behavioral_Health,CCJBH
-California,Debt_Limit_Allocation_Committee,CDLAC
-California,Department_of_Child_Support_Services,DCSS
-California,Department_of_Corrections_and_Rehabilitation,CDCR
-California,Department_of_FI$Cal,FI$Cal
-California,Department_of_Financial_Protection_and_Innovation,DFPI
-California,Department_of_Fish_and_Wildlife,CDFW
-California,Department_of_Food_and_Agriculture,CDFA
-California,Department_of_Forestry_and_Fire_Protection,CAL FIRE
-California,Department_of_Forestry_and_Fire_Protection,CALFIRE
-California,Department_of_Human_Resources,CalHR
-California,Department_of_Managed_Health_Care,DMHC
-California,Department_of_Motor_Vehicles,DMV
-California,Department_of_Parks_and_Recreation,California_State_Parks
-California,Department_of_Pesticide_Regulation,CDPR
-California,Department_of_Pesticide_Regulation,DPR
-California,Department_of_Public_Health,CDPH
-California,Department_of_Rehabilitation,DOR
-California,Department_of_Resources_Recycling_and_Recovery,CalRecycle
-California,Department_of_Tax_and_Fee_Administration,CDTFA
-California,Department_of_Toxic_Substances_Control,DTSC
-California,California_Department_of_Transportation,Caltrans
-California,California_Department_of_Veterans_Affairs,CalVet
-California,Department_of_Water_Resources,DWR
-California,Disabled_Veterans_Business_Enterprise_Advisory_Council,DVBE_Advisory_Council
-California,Emergency_Medical_Services_Authority,EMSA
-California,Energy_Resources_Conservation_and_Development_Commission,California_Energy_Commission
-California,California_Environmental_Protection_Agency,CalEPA
-California,Exposition_and_State_Fair,Cal Expo
-California,Fair_Political_Practices_Commission,FPPC
-California,Financing_Coordinating_Committee,CFCC
-California,Franchise_Tax_Board,FTB
-California,Government_Operations_Agency,GovOps
-California,Governor's_Office_of_Emergency_Services,Cal OES
-California,Governor's_Office_of_Planning_and_Research,Cal OPR
-California,Governor's_Office_of_Business_and_Economic_Development,GO_-_Biz
-California,Health_and_Human_Services_Agency,CalHHS
-California,Health_Facilities_Financing_Authority,CHFFA
-California,Healthy_Food_Financing_Initiative_Council,CHFFIC
-California,Highway_Patrol,CHP
-California,Historical_Records_Advisory_Board,CHRAB
-California,Housing_Finance_Agency,CalHFA
-California,Industrial_Development_Financing_Advisory_Commission,CIDFAC
-California,Infrastructure_and_Economic_Development_Bank,CIEDB
-California,Legislative_Analyst's_Office,LAO
-California,Mental_Health_Services_Oversight_and_Accountability_Commission,MHSOAC
-California,Board_for_Professional_Engineers_Land_Surveyors_and_Geologists,
-California,Board_of_Pilot_Commissioners_for_the_Bays_of_San_Francisco_San_Pablo_and_Suisun,Board_of_Pilot_Commissioners
-California,Native_American_Heritage_Commission,NAHC
-California,Natural_Resources_Agency,CNRA
-California,Ocean_Protection_Council,OPC
-California,Office_of_Administrative_Hearings,OAH
-California,Office_of_Administrative_Law,
-California,Office_of_Digital_Innovation,ODI
-California,Office_of_Environmental_Health_Hazard_Assessment,OEHHA
-California,Center_for_Data_Insights_and_Innovation,CalOHII
-California,Center_for_Data_Insights_and_Innovation,California_Office_of_Health_Information_Integrity
-California,Center_for_Data_Insights_and_Innovation,CDII
-California,Center_for_Data_Insights_and_Innovation,CalCDII
-California,Department_of_Health_Care_Access_and_Information,HCAI
-California,Department_of_Health_Care_Access_and_Information,California_Office_of_Statewide_Health_Planning_and_Development
-California,Department_of_Health_Care_Access_and_Information,OSHPD
-California,Office_of_the_State_Fire_Marshal,OSFM
-California,Pollution_Control_Financing_Authority,CPCFA
-California,Prison_Industry_Authority,CalPIA
-California,Prison_Industry_Authority,CALPIA
-California,Public_Employees_Retirement_System,CalPERS
-California,Public_Employment_Relations_Board,PERB
-California,Public_Utilities_Commission,CPUC
-California,San_Francisco_Bay_Conservation_and_Development_Commission,BCDC
-California,San_Francisco_Bay_Conservation_and_Development_Commission,Bay_Conservation_and_Development_Commission
-California,State_Council_on_Developmental_Disabilities,SCDD
-California,State_Historical_Resources_Commission,SHRC
-California,State_Mining_and_Geology_Board,SMGB
-California,State_Parks_and_Recreation_Commission,SPRC
-California,State_Teachers_Retirement_System,CalSTRS
-California,State_Transportation_Agency,CalSTA
-California,State_Water_Resources_Control_Board,SWRCB
-California,State_Water_Resources_Control_Board,State_Water_Board
-California,Tax_Credit_Allocation_Committee,CTCAC
-California,Veterans_Board,
-California,Veterinary_Medical_Board,VMB
-California,Victim_Compensation_Board,CalVCB
-California,Worker's_Compensation_Appeals_Board,WCAB
-California,Workforce_Development_Board,CWDB
-federal,Center_for_Food_Safety_and_Applied_Nutrition,CFSAN
-federal,Center_for_Nutrition_Policy_and_Promotion,CNPP
-federal,Center_for_Parent_Information_and_Resources,CPIR
-federal,Centers_for_Medicare_and_Medicaid_Services,CMS
-federal,Central_Intelligence_Agency,CIA
-federal,Chemical_Safety_Board,CSB
-federal,Chief_Acquisition_Officers_Council,CAO_Council
-federal,Chief_Financial_Officers_Council,CFO_Council
-federal,Chief_Human_Capital_Officers_Council,CHCO_Council
-federal,Chief_Information_Officers_Council,CIO_Council
-federal,Citizenship_and_Immigration_Services,UCSIS
-federal,Coast_Guard,USCG
-federal,Copyright_Office,USCOP
-federal,Department_of_Commerce,Commerce_Department
-federal,Commission_on_International_Religious_Freedom,USCIRF
-federal,Commission_on_Security_and_Cooperation_in_Europe,CSCE
-federal,Committee_on_Foreign_Investment_in_the_United_States,CFIUS
-federal,Commodity_Futures_Trading_Commission,CFTC
-federal,Community_Oriented_Policing_Services,COPS
-federal,Congressional_Budget_Office,CBO
-federal,Consumer_Product_Safety_Commission,CPSC
-California,Business_Consumer_Services_and_Housing_Agency,BCSH
-California,Physical_Therapy_Board_of_California,PTBC
-California,University_of_California,UC
-federal,Coordinating_Council_on_Juvenile_Justice_and_Delinquency_Prevention,CCJJDP
-federal,Army_Corps_of_Engineers,Corps_of_Engineers
-federal,Army_Corps_of_Engineers,ACE
-federal,Army_Corps_of_Engineers,ACOE
-federal,Army_Corps_of_Engineers,USACE
-federal,Army_Corps_of_Engineers,USACOE
-federal,Council_of_the_Inspectors_General_on_Integrity_and_Efficiency,CIGIE
-federal,Council_on_Environmental_Quality,CEQ
-federal,Court_Services_and_Offender_Supervision_Agency_for_the_District_of_Columbia,CSOSA
-federal,Customs_and_Border_Protection,CBP
-federal,Defense_Acquisition_University,DAU
-federal,Defense_Advanced_Research_Projects_Agency,DARPA
-federal,Defense_Contract_Audit_Agency,DCAA
-federal,Defense_Contract_Management_Agency,DCMA
-federal,Defense_Counterintelligence_and_Security_Agency,DCSA
-federal,Department_of_Defense,Defense_Department
-federal,Department_of_Defense,DOD
-federal,Department_of_Defense,DoD
-federal,Department_of_Defense,USDOD
-federal,Defense_Information_Systems_Agency,DISA
-federal,Defense_Nuclear_Facilities_Safety_Board,DNFSB
-federal,Defense_Technical_Information_Center,DTIC
-federal,Defense_Threat_Reduction_Agency,DTRA
-federal,Delaware_River_Basin_Commission,DRBC
-California,Dental_Hygiene_Board_of_California,DHBC
-federal,Department_of_Agriculture,USDA
-federal,Department_of_Agriculture,Agriculture_Department
-federal,Department_of_Education,Education_Department
-federal,Department_of_Energy,DoE
-federal,Department_of_Energy,DOE
-federal,Department_of_Energy,Energy_Department
-federal,Department_of_Health_and_Human_Services,HHS
-federal,Department_of_Health_and_Human_Services,USHHS
-federal,Department_of_Health_and_Human_Services,Health_and_Human_Services_Department
-federal,Department_of_Health_and_Human_Services_Office_for_Civil_Rights,
-federal,Department_of_Health_and_Human_Services_Office_for_Civil_Rights,Office_for_Civil_Rights_Department_of_Health_and_Human_Services
-federal,Department_of_Education_Office_for_Civil_Rights,Office_for_Civil_Rights_Department_of_Education
-federal,Department_of_Homeland_Security,DHS
-federal,Department_of_Homeland_Security,Homeland_Security_Department
-federal,Department_of_Housing_and_Urban_Development,HUD
-federal,Department_of_Justice,DoJ
-federal,Department_of_Justice,DOJ
-federal,Department_of_Justice,Justice_Department
-federal,Department_of_Labor,DoL
-federal,Department_of_Labor,DOL
-federal,Department_of_Labor,Labor_Department
-federal,Department_of_the_Interior,Interior_Department
-federal,Department_of_the_Interior,USDOI
-federal,US_Department_of_Transportation,DoT
-federal,US_Department_of_Transportation,DOT
-federal,US_Department_of_Transportation,USDOT
-federal,US_Department_of_Transportation,United_States_Department_of_Transportation
-federal,US_Department_of_Veterans_Affairs,Veterans_Affairs_Department
-federal,US_Department_of_Veterans_Affairs,United_States_Department_of_Veterans_Affairs
-federal,Drug_Enforcement_Administration,DEA
-federal,Economic_Research_Service,ERS
-federal,Election_Assistance_Commission,EAC
-federal,Employee_Benefits_Security_Administration,EBSA
-federal,US_Environmental_Protection_Agency,EPA
-federal,US_Environmental_Protection_Agency,US_EPA
-federal,US_Environmental_Protection_Agency,USEPA
-federal,US_Environmental_Protection_Agency,United_States_Environmental_Protection_Agency
-federal,Equal_Employment_Opportunity_Commission,EEOC
-federal,Executive_Office_for_Immigration_Review,EOIR
-federal,Export_-_Import_Bank_of_the_United_States,EXIM
-federal,Office_of_Fair_Housing_and_Equal_Opportunity,FHEO
-federal,Office_of_Fair_Housing_and_Equal_Opportunity,Fair_Housing_and_Equal_Opportunity
-federal,Farm_Credit_System_Insurance_Corporation,FCSIC
-federal,Federal_Accounting_Standards_Advisory_Board,FASAB
-federal,Federal_Aviation_Administration,FAA
-federal,Federal_Bureau_of_Investigation,FBI
-federal,Federal_Deposit_Insurance_Corporation,FDIC
-federal,Federal_Election_Commission,FEC
-federal,Federal_Emergency_Management_Agency,FEMA
-federal,Federal_Energy_Regulatory_Commission,FERC
-federal,Federal_Financial_Institutions_Examination_Council,FFIEC
-federal,Federal_Geographic_Data_Committee,FGDC
-federal,Federal_Highway_Administration,FHWA
-federal,Federal_Housing_Administration,FHA
-federal,Federal_Home_Loan_Mortgage_Corporation,Freddie_Mac
-federal,Federal_Housing_Finance_Agency,FHFA
-federal,Federal_Labor_Relations_Authority,FLRA
-federal,Federal_Laboratory_Consortium_for_Technology_Transfer,FLC
-federal,Federal_Laboratory_Consortium_for_Technology_Transfer,Federal_Laboratory_Consortium
-federal,Federal_Law_Enforcement_Training_Center,FLETC
-federal,Federal_Mediation_and_Conciliation_Service,FMCS
-federal,Federal_Motor_Carrier_Safety_Administration,FMCSA
-federal,Federal_National_Mortgage_Association,Fannie_Mae
-federal,Federal_Railroad_Administration,FRA
-federal,Federal_Retirement_Thrift_Investment_Board,FRTIB
-federal,Federal_Student_Aid_Information_Center,FSAIC
-federal,Federal_Trade_Commission,FTC
-federal,Federal_Transit_Administration,FTA
-federal,Fish_and_Wildlife_Service,FWS
-federal,Fish_and_Wildlife_Service,USFWS
-federal,Fish_and_Wildlife_Service,US_FWS
-federal,Food_and_Drug_Administration,FDA
-federal,Food_and_Nutrition_Service,FNS
-federal,Food_Safety_and_Inspection_Service,FSIS
-federal,Foreign_Claims_Settlement_Commission,FCSC
-federal,Forest_Service,USFS
-federal,Forest_Service,USDA_FS
-federal,Geological_Survey,USGS
-federal,Government_Accountability_Office,GAO
-federal,Government_National_Mortgage_Association,Ginnie_Mae
-federal,Grain_Inspection_Packers_and_Stockyards_Administration,GIPSA
-federal,Health_Resources_and_Services_Administration,HRSA
-federal,Immigration_and_Customs_Enforcement,ICE
-federal,Bureau_of_Indian_Affairs,BIA
-federal,Bureau_of_Indian_Affairs,Indian_Affairs
-federal,Federal_Interagency_Committee_on_Indoor_Air_Quality,CIAQ
-,Indoor_Air_Quality,IAQ
-federal,Interagency_Alternative_Dispute_Resolution_Working_Group,Interagency_ADR_Working_Group
-federal,Interagency_Committee_for_the_Management_of_Noxious_and_Exotic_Weeds,FICMNEW
-federal,Internal_Revenue_Service,IRS
-federal,International_Criminal_Police_Organization,Interpol
-federal,International_Criminal_Police_Organization,INTERPOL
-federal,International_Criminal_Police_Organization,InterPol
-federal,International_Criminal_Police_Organization,National_Central_Bureau_-_Interpol
-federal,Japan_-_United_States_Friendship_Commission,JUSFC
-federal,John_F_Kennedy_Center_for_the_Performing_Arts,Kennedy_Center
-federal,Joint_Congressional_Committee_on_Inaugural_Ceremonies,JCCIC
-federal,Joint_Fire_Science_Program,JFSP
-federal,Joint_Program_Executive_Office_for_Chemical_and_Biological_Defense,JPEO_-_CBRND
-federal,Judicial_Panel_on_Multidistrict_Litigation,JPML
-federal,Maritime_Administration,MARAD
-federal,Merit_Systems_Protection_Board,MSPB
-federal,Military_Academy_West_Point,West_Point
-federal,Mine_Safety_and_Health_Administration,MSHA
-California,California_Division_of_Occupational_Safety_and_Health,Cal/OSHA
-federal,National_Aeronautics_and_Space_Administration,NASA
-federal,National_Agricultural_Statistics_Service,NASS
-federal,National_Agricultural_Statistics_Service,USDA_NASS
-federal,National_Cancer_Institute,NCI
-federal,National_Credit_Union_Administration,NCUA
-federal,National_Flood_Insurance_Program,NFIP
-federal,National_Geospatial_-_Intelligence_Agency,NGIA
-federal,National_Health_Information_Center,NHIC
-federal,National_Heart_Lung_and_Blood_Institute,NHLBI
-federal,National_Highway_Traffic_Safety_Administration,NHTSA
-federal,National_Indian_Gaming_Commission,NIGC
-federal,National_Institute_of_Deafness_and_Other_Communication_Disorders,NIDCD
-federal,National_Institute_of_Diabetes_and_Digestive_and_Kidney_Diseases,NIDDK
-federal,National_Institute_of_Food_and_Agriculture,NIFA
-federal,National_Institute_of_Justice,NIJ
-federal,National_Institute_of_Mental_Health,NIMH
-federal,National_Institute_of_Neurological_Disorders_and_Stroke,NINDS
-federal,National_Institute_of_Occupational_Safety_and_Health,NIOSH
-federal,National_Institute_of_Standards_and_Technology,NIST
-federal,National_Institutes_of_Health,NIH
-federal,National_Interagency_Fire_Center,NIFC
-federal,National_Labor_Relations_Board,NLRB
-federal,National_Agricultural_Library,National_Library_of_Agriculture
-federal,National_Marine_Fisheries_Service,NMFS
-federal,National_Marine_Fisheries_Service,NOAA_Fisheries
-federal,National_Nuclear_Security_Administration,NNSA
-federal,National_Oceanic_and_Atmospheric_Administration,NOAA
-federal,National_Park_Service,NPS
-federal,National_Prevention_Information_Network,NPIN
-federal,National_Science_Foundation,NSF
-federal,National_Security_Agency,NSA
-federal,National_Security_Council,NSC
-federal,National_Technical_Information_Service,NTIS
-federal,National_Telecommunications_and_Information_Administration,NTIA
-federal,National_Transportation_Safety_Board,NTSB
-federal,National_Weather_Service,NWS
-federal,Natural_Resources_Conservation_Service,NRCS
-federal,Natural_Resources_Conservation_Service,Soil_Conservation_Service
-federal,Natural_Resources_Conservation_Service,USDA_NRCS
-federal,Natural_Resources_Conservation_Service,USDA_-_NRCS
-federal,National_Marine_Fisheries_Service,NOAA_Fisheries
-federal,Northwest_Power_and_Conservation_Council,Northwest_Power_Planning_Council
-federal,Nuclear_Regulatory_Commission,USNRC
-federal,Nuclear_Waste_Technical_Review_Board,NWTRB
-federal,Occupational_Safety_and_Health_Review_Commission,OSHRC
-federal,Office_of_Career_Technical_and_Adult_Education,OCTAE
-federal,Office_of_Disability_Employment_Policy,ODEP
-federal,Office_of_Elementary_and_Secondary_Education,OESE
-federal,Office_of_Fair_Housing_and_Equal_Opportunity,FHEO
-federal,Office_of_Justice_Programs,OJP
-federal,Office_of_Juvenile_Justice_and_Delinquency_Prevention,OJJDP
-federal,Office_of_Lead_Hazard_Control_and_Healthy_Homes,OLHCHH
-federal,Office_of_Management_and_Budget,OMB
-federal,Office_of_Management_and_Budget,Management_and_Budget_Office
-federal,Office_of_Manufactured_Housing_Programs,OMHP
-federal,Office_of_National_Drug_Control_Policy,ONDCP
-federal,Office_of_Natural_Resources_Revenue,ONRR
-federal,Office_of_Science_and_Technology_Policy,OSTP
-federal,Office_of_Scientific_and_Technical_Information,OSTI
-federal,Office_of_Special_Education_and_Rehabilitative_Services,OSERS
-federal,Office_of_Surface_Mining_Reclamation_and_Enforcement,OSMRE
-federal,Office_of_the_Director_of_National_Intelligence,ODNI
-federal,Office_of_the_Director_of_National_Intelligence,Office_of_Director_of_National_Intelligence
-federal,Office_on_Violence_Against_Women,OVW
-federal,Congressional_Office_for_International_Leadership,Open_World_Leadership_Center
-federal,Patent_and_Trademark_Office,USPTO
-federal,Pension_Benefit_Guaranty_Corporation,PBGC
-federal,Pentagon_Force_Protection_Agency,PFPA
-federal,Pipeline_and_Hazardous_Materials_Safety_Administration,PHMSA
-federal,Postal_Service,USPS
-federal,President's_Council_on_Fitness_Sports_and_Nutrition,PCFSN
-federal,Commission_on_Presidential_Scholars,Presidential_Scholars_Commission
-federal,Defense POW/MIA Accounting Agency,Prisoner_of_War_and_Missing_in_Action_Accounting_Agency
+federal,Administration for Children and Families,ACF
+federal,Congress-US Senate,Senate
+federal,Congress-US House of Representatives,House of Representatives
+federal,Administration for Community Living,ACL
+federal,Administrative Conference of the United States,ACUS
+federal,Administrative Office of the US Courts,AOUSC
+federal,Advisory Council on Historic Preservation,ACHP
+federal,Agency for Global Media,USAGM
+federal,Agency for Healthcare Research and Quality,AHRQ
+federal,Agency for International Development,USAID
+federal,Agency for Toxic Substances and Disease Registry,ATSDR
+federal,Alcohol and Tobacco Tax and Trade Bureau,TTB
+federal,Alcohol and Tobacco Tax and Trade Bureau,Bureau of Alcohol and Tobacco Tax and Trade
+federal,Bureau of Alcohol Tobacco Firearms and Explosives,Alcohol Tobacco Firearms and Explosives Bureau
+federal,Bureau of Alcohol Tobacco Firearms and Explosives,ATF
+federal,Animal and Plant Health Inspection Service,APHIS
+federal,Animal and Plant Health Inspection Service,USDA APHIS
+federal,Animal and Plant Health Inspection Service,USDAAPHIS
+federal,National Archives and Records Administration,Archives National Archives and Records Administration
+federal,National Archives and Records Administration,NARA
+federal,National Archives and Records Administration,National Archives
+federal,Center for Legislative Archives,
+federal,Consumer Financial Protection Bureau,Bureau of Consumer Financial Protection
+federal,Consumer Financial Protection Bureau,CFPB
+federal,Bureau of Economic Analysis,BEA
+federal,Bureau of Economic Analysis,USBEA
+federal,Bureau of Justice Statistics,BJS
+federal,Bureau of Land Management,BLM
+federal,Bureau of Land Management,USBLM
+federal,Bureau of Labor Statistics,BLS
+federal,Bureau of Labor Statistics,USBLS
+federal,Bureau of Ocean Energy Management,BOEM
+federal,Bureau of Reclamation,USBOR
+federal,Bureau of Reclamation,USBR
+federal,Bureau of Safety and Environmental Enforcement,BSEE
+federal,Census Bureau,Bureau of the Census
+federal,Census Bureau,USCB
+California,Agricultural Labor Relations Board,ALRB
+California,Air Resources Board,CARB
+California,Alcoholic Beverage Control Appeals Board,ABCAB
+California,Alcoholic Beverage Control Appeals Board,ABC Appeals Board
+California,Alternative Energy and Advanced Transportation Financing Authority,CAEATFA
+California,Bureau of Household Goods and Services,BHGS
+California,Central Valley Flood Protection Board,CVFPB
+California,Commission on Health and Safety and Workers' Compensation,CHSWC
+California,Council on Criminal Justice and Behavioral Health,CCJBH
+California,Debt Limit Allocation Committee,CDLAC
+California,Department of Child Support Services,DCSS
+California,Department of Corrections and Rehabilitation,CDCR
+California,Department of FI$Cal,FI$Cal
+California,Department of Financial Protection and Innovation,DFPI
+California,Department of Fish and Wildlife,CDFW
+California,Department of Food and Agriculture,CDFA
+California,Department of Forestry and Fire Protection,CAL FIRE
+California,Department of Forestry and Fire Protection,CALFIRE
+California,Department of Human Resources,CalHR
+California,Department of Managed Health Care,DMHC
+California,Department of Motor Vehicles,DMV
+California,Department of Parks and Recreation,California State Parks
+California,Department of Pesticide Regulation,CDPR
+California,Department of Pesticide Regulation,DPR
+California,Department of Public Health,CDPH
+California,Department of Rehabilitation,DOR
+California,Department of Resources Recycling and Recovery,CalRecycle
+California,Department of Tax and Fee Administration,CDTFA
+California,Department of Toxic Substances Control,DTSC
+California,California Department of Transportation,Caltrans
+California,California Department of Veterans Affairs,CalVet
+California,Department of Water Resources,DWR
+California,Disabled Veterans Business Enterprise Advisory Council,DVBE Advisory Council
+California,Emergency Medical Services Authority,EMSA
+California,Energy Resources Conservation and Development Commission,California Energy Commission
+California,California Environmental Protection Agency,CalEPA
+California,Exposition and State Fair,Cal Expo
+California,Fair Political Practices Commission,FPPC
+California,Financing Coordinating Committee,CFCC
+California,Franchise Tax Board,FTB
+California,Government Operations Agency,GovOps
+California,Governor's Office of Emergency Services,Cal OES
+California,Governor's Office of Planning and Research,Cal OPR
+California,Governor's Office of Business and Economic Development,GO-Biz
+California,Health and Human Services Agency,CalHHS
+California,Health Facilities Financing Authority,CHFFA
+California,Healthy Food Financing Initiative Council,CHFFIC
+California,Highway Patrol,CHP
+California,Historical Records Advisory Board,CHRAB
+California,Housing Finance Agency,CalHFA
+California,Industrial Development Financing Advisory Commission,CIDFAC
+California,Infrastructure and Economic Development Bank,CIEDB
+California,Legislative Analyst's Office,LAO
+California,Mental Health Services Oversight and Accountability Commission,MHSOAC
+California,Board for Professional Engineers Land Surveyors and Geologists,
+California,Board of Pilot Commissioners for the Bays of San Francisco San Pablo and Suisun,Board of Pilot Commissioners
+California,Native American Heritage Commission,NAHC
+California,Natural Resources Agency,CNRA
+California,Ocean Protection Council,OPC
+California,Office of Administrative Hearings,OAH
+California,Office of Administrative Law,
+California,Office of Digital Innovation,ODI
+California,Office of Environmental Health Hazard Assessment,OEHHA
+California,Center for Data Insights and Innovation,CalOHII
+California,Center for Data Insights and Innovation,California Office of Health Information Integrity
+California,Center for Data Insights and Innovation,CDII
+California,Center for Data Insights and Innovation,CalCDII
+California,Department of Health Care Access and Information,HCAI
+California,Department of Health Care Access and Information,California Office of Statewide Health Planning and Development
+California,Department of Health Care Access and Information,OSHPD
+California,Office of the State Fire Marshal,OSFM
+California,Pollution Control Financing Authority,CPCFA
+California,Prison Industry Authority,CalPIA
+California,Prison Industry Authority,CALPIA
+California,Public Employees Retirement System,CalPERS
+California,Public Employment Relations Board,PERB
+California,Public Utilities Commission,CPUC
+California,San Francisco Bay Conservation and Development Commission,BCDC
+California,San Francisco Bay Conservation and Development Commission,Bay Conservation and Development Commission
+California,State Council on Developmental Disabilities,SCDD
+California,State Historical Resources Commission,SHRC
+California,State Mining and Geology Board,SMGB
+California,State Parks and Recreation Commission,SPRC
+California,State Teachers Retirement System,CalSTRS
+California,State Transportation Agency,CalSTA
+California,State Water Resources Control Board,SWRCB
+California,State Water Resources Control Board,State Water Board
+California,Tax Credit Allocation Committee,CTCAC
+California,Veterans Board,
+California,Veterinary Medical Board,VMB
+California,Victim Compensation Board,CalVCB
+California,Worker's Compensation Appeals Board,WCAB
+California,Workforce Development Board,CWDB
+federal,Center for Food Safety and Applied Nutrition,CFSAN
+federal,Center for Nutrition Policy and Promotion,CNPP
+federal,Center for Parent Information and Resources,CPIR
+federal,Centers for Medicare and Medicaid Services,CMS
+federal,Central Intelligence Agency,CIA
+federal,Chemical Safety Board,CSB
+federal,Chief Acquisition Officers Council,CAO Council
+federal,Chief Financial Officers Council,CFO Council
+federal,Chief Human Capital Officers Council,CHCO Council
+federal,Chief Information Officers Council,CIO Council
+federal,Citizenship and Immigration Services,UCSIS
+federal,Coast Guard,USCG
+federal,Copyright Office,USCOP
+federal,Department of Commerce,Commerce Department
+federal,Commission on International Religious Freedom,USCIRF
+federal,Commission on Security and Cooperation in Europe,CSCE
+federal,Committee on Foreign Investment in the United States,CFIUS
+federal,Commodity Futures Trading Commission,CFTC
+federal,Community Oriented Policing Services,COPS
+federal,Congressional Budget Office,CBO
+federal,Consumer Product Safety Commission,CPSC
+California,Business Consumer Services and Housing Agency,BCSH
+California,Physical Therapy Board of California,PTBC
+California,University of California,UC
+federal,Coordinating Council on Juvenile Justice and Delinquency Prevention,CCJJDP
+federal,Army Corps of Engineers,Corps of Engineers
+federal,Army Corps of Engineers,ACE
+federal,Army Corps of Engineers,ACOE
+federal,Army Corps of Engineers,USACE
+federal,Army Corps of Engineers,USACOE
+federal,Council of the Inspectors General on Integrity and Efficiency,CIGIE
+federal,Council on Environmental Quality,CEQ
+federal,Court Services and Offender Supervision Agency for the District of Columbia,CSOSA
+federal,Customs and Border Protection,CBP
+federal,Defense Acquisition University,DAU
+federal,Defense Advanced Research Projects Agency,DARPA
+federal,Defense Contract Audit Agency,DCAA
+federal,Defense Contract Management Agency,DCMA
+federal,Defense Counterintelligence and Security Agency,DCSA
+federal,Department of Defense,Defense Department
+federal,Department of Defense,DOD
+federal,Department of Defense,DoD
+federal,Department of Defense,USDOD
+federal,Defense Information Systems Agency,DISA
+federal,Defense Nuclear Facilities Safety Board,DNFSB
+federal,Defense Technical Information Center,DTIC
+federal,Defense Threat Reduction Agency,DTRA
+federal,Delaware River Basin Commission,DRBC
+California,Dental Hygiene Board of California,DHBC
+federal,Department of Agriculture,USDA
+federal,Department of Agriculture,Agriculture Department
+federal,Department of Education,Education Department
+federal,Department of Energy,DoE
+federal,Department of Energy,DOE
+federal,Department of Energy,Energy Department
+federal,Department of Health and Human Services,HHS
+federal,Department of Health and Human Services,USHHS
+federal,Department of Health and Human Services,Health and Human Services Department
+federal,Department of Health and Human Services Office for Civil Rights,
+federal,Department of Health and Human Services Office for Civil Rights,Office for Civil Rights Department of Health and Human Services
+federal,Department of Education Office for Civil Rights,Office for Civil Rights Department of Education
+federal,Department of Homeland Security,DHS
+federal,Department of Homeland Security,Homeland Security Department
+federal,Department of Housing and Urban Development,HUD
+federal,Department of Justice,DoJ
+federal,Department of Justice,DOJ
+federal,Department of Justice,Justice Department
+federal,Department of Labor,DoL
+federal,Department of Labor,DOL
+federal,Department of Labor,Labor Department
+federal,Department of the Interior,Interior Department
+federal,Department of the Interior,USDOI
+federal,US Department of Transportation,DoT
+federal,US Department of Transportation,DOT
+federal,US Department of Transportation,USDOT
+federal,US Department of Transportation,United States Department of Transportation
+federal,US Department of Veterans Affairs,Veterans Affairs Department
+federal,US Department of Veterans Affairs,United States Department of Veterans Affairs
+federal,Drug Enforcement Administration,DEA
+federal,Economic Research Service,ERS
+federal,Election Assistance Commission,EAC
+federal,Employee Benefits Security Administration,EBSA
+federal,US Environmental Protection Agency,EPA
+federal,US Environmental Protection Agency,US EPA
+federal,US Environmental Protection Agency,USEPA
+federal,US Environmental Protection Agency,United States Environmental Protection Agency
+federal,Equal Employment Opportunity Commission,EEOC
+federal,Executive Office for Immigration Review,EOIR
+federal,Export-Import Bank of the United States,EXIM
+federal,Office of Fair Housing and Equal Opportunity,FHEO
+federal,Office of Fair Housing and Equal Opportunity,Fair Housing and Equal Opportunity
+federal,Farm Credit System Insurance Corporation,FCSIC
+federal,Federal Accounting Standards Advisory Board,FASAB
+federal,Federal Aviation Administration,FAA
+federal,Federal Bureau of Investigation,FBI
+federal,Federal Deposit Insurance Corporation,FDIC
+federal,Federal Election Commission,FEC
+federal,Federal Emergency Management Agency,FEMA
+federal,Federal Energy Regulatory Commission,FERC
+federal,Federal Financial Institutions Examination Council,FFIEC
+federal,Federal Geographic Data Committee,FGDC
+federal,Federal Highway Administration,FHWA
+federal,Federal Housing Administration,FHA
+federal,Federal Home Loan Mortgage Corporation,Freddie Mac
+federal,Federal Housing Finance Agency,FHFA
+federal,Federal Labor Relations Authority,FLRA
+federal,Federal Laboratory Consortium for Technology Transfer,FLC
+federal,Federal Laboratory Consortium for Technology Transfer,Federal Laboratory Consortium
+federal,Federal Law Enforcement Training Center,FLETC
+federal,Federal Mediation and Conciliation Service,FMCS
+federal,Federal Motor Carrier Safety Administration,FMCSA
+federal,Federal National Mortgage Association,Fannie Mae
+federal,Federal Railroad Administration,FRA
+federal,Federal Retirement Thrift Investment Board,FRTIB
+federal,Federal Student Aid Information Center,FSAIC
+federal,Federal Trade Commission,FTC
+federal,Federal Transit Administration,FTA
+federal,Fish and Wildlife Service,FWS
+federal,Fish and Wildlife Service,USFWS
+federal,Fish and Wildlife Service,US FWS
+federal,Food and Drug Administration,FDA
+federal,Food and Nutrition Service,FNS
+federal,Food Safety and Inspection Service,FSIS
+federal,Foreign Claims Settlement Commission,FCSC
+federal,Forest Service,USFS
+federal,Forest Service,USDA FS
+federal,Geological Survey,USGS
+federal,Government Accountability Office,GAO
+federal,Government National Mortgage Association,Ginnie Mae
+federal,Grain Inspection Packers and Stockyards Administration,GIPSA
+federal,Health Resources and Services Administration,HRSA
+federal,Immigration and Customs Enforcement,ICE
+federal,Bureau of Indian Affairs,BIA
+federal,Bureau of Indian Affairs,Indian Affairs
+federal,Federal Interagency Committee on Indoor Air Quality,CIAQ
+federal,Interagency Alternative Dispute Resolution Working Group,Interagency ADR Working Group
+federal,Interagency Committee for the Management of Noxious and Exotic Weeds,FICMNEW
+federal,Internal Revenue Service,IRS
+federal,International Criminal Police Organization,Interpol
+federal,International Criminal Police Organization,INTERPOL
+federal,International Criminal Police Organization,InterPol
+federal,International Criminal Police Organization,National Central Bureau-Interpol
+federal,Japan-United States Friendship Commission,JUSFC
+federal,John F Kennedy Center for the Performing Arts,Kennedy Center
+federal,Joint Congressional Committee on Inaugural Ceremonies,JCCIC
+federal,Joint Fire Science Program,JFSP
+federal,Joint Program Executive Office for Chemical and Biological Defense,JPEO-CBRND
+federal,Judicial Panel on Multidistrict Litigation,JPML
+federal,Maritime Administration,MARAD
+federal,Merit Systems Protection Board,MSPB
+federal,Military Academy West Point,West Point
+federal,Mine Safety and Health Administration,MSHA
+California,California Division of Occupational Safety and Health,Cal/OSHA
+federal,National Aeronautics and Space Administration,NASA
+federal,National Agricultural Statistics Service,NASS
+federal,National Agricultural Statistics Service,USDA NASS
+federal,National Cancer Institute,NCI
+federal,National Credit Union Administration,NCUA
+federal,National Flood Insurance Program,NFIP
+federal,National Geospatial-Intelligence Agency,NGIA
+federal,National Health Information Center,NHIC
+federal,National Heart Lung and Blood Institute,NHLBI
+federal,National Highway Traffic Safety Administration,NHTSA
+federal,National Indian Gaming Commission,NIGC
+federal,National Institute of Deafness and Other Communication Disorders,NIDCD
+federal,National Institute of Diabetes and Digestive and Kidney Diseases,NIDDK
+federal,National Institute of Food and Agriculture,NIFA
+federal,National Institute of Justice,NIJ
+federal,National Institute of Mental Health,NIMH
+federal,National Institute of Neurological Disorders and Stroke,NINDS
+federal,National Institute of Occupational Safety and Health,NIOSH
+federal,National Institute of Standards and Technology,NIST
+federal,National Institutes of Health,NIH
+federal,National Interagency Fire Center,NIFC
+federal,National Labor Relations Board,NLRB
+federal,National Agricultural Library,National Library of Agriculture
+federal,National Marine Fisheries Service,NMFS
+federal,National Marine Fisheries Service,NOAA Fisheries
+federal,National Nuclear Security Administration,NNSA
+federal,National Oceanic and Atmospheric Administration,NOAA
+federal,National Park Service,NPS
+federal,National Prevention Information Network,NPIN
+federal,National Science Foundation,NSF
+federal,National Security Agency,NSA
+federal,National Security Council,NSC
+federal,National Technical Information Service,NTIS
+federal,National Telecommunications and Information Administration,NTIA
+federal,National Transportation Safety Board,NTSB
+federal,National Weather Service,NWS
+federal,Natural Resources Conservation Service,NRCS
+federal,Natural Resources Conservation Service,Soil Conservation Service
+federal,Natural Resources Conservation Service,USDA NRCS
+federal,Natural Resources Conservation Service,USDA-NRCS
+federal,National Marine Fisheries Service,NOAA Fisheries
+federal,Northwest Power and Conservation Council,Northwest Power Planning Council
+federal,Nuclear Regulatory Commission,USNRC
+federal,Nuclear Waste Technical Review Board,NWTRB
+federal,Occupational Safety and Health Review Commission,OSHRC
+federal,Office of Career Technical and Adult Education,OCTAE
+federal,Office of Disability Employment Policy,ODEP
+federal,Office of Elementary and Secondary Education,OESE
+federal,Office of Fair Housing and Equal Opportunity,FHEO
+federal,Office of Justice Programs,OJP
+federal,Office of Juvenile Justice and Delinquency Prevention,OJJDP
+federal,Office of Lead Hazard Control and Healthy Homes,OLHCHH
+federal,Office of Management and Budget,OMB
+federal,Office of Management and Budget,Management and Budget Office
+federal,Office of Manufactured Housing Programs,OMHP
+federal,Office of National Drug Control Policy,ONDCP
+federal,Office of Natural Resources Revenue,ONRR
+federal,Office of Science and Technology Policy,OSTP
+federal,Office of Scientific and Technical Information,OSTI
+federal,Office of Special Education and Rehabilitative Services,OSERS
+federal,Office of Surface Mining Reclamation and Enforcement,OSMRE
+federal,Office of the Director of National Intelligence,ODNI
+federal,Office of the Director of National Intelligence,Office of Director of National Intelligence
+federal,Office on Violence Against Women,OVW
+federal,Congressional Office for International Leadership,Open World Leadership Center
+federal,Patent and Trademark Office,USPTO
+federal,Pension Benefit Guaranty Corporation,PBGC
+federal,Pentagon Force Protection Agency,PFPA
+federal,Pipeline and Hazardous Materials Safety Administration,PHMSA
+federal,Postal Service,USPS
+federal,President's Council on Fitness Sports and Nutrition,PCFSN
+federal,Commission on Presidential Scholars,Presidential Scholars Commission
+federal,Defense POW/MIA Accounting Agency,Prisoner of War and Missing in Action Accounting Agency
 federal,Defense POW/MIA Accounting Agency,DPAA
-federal,Privacy_and_Civil_Liberties_Oversight_Board,PCLOB
-federal,Saint_Lawrence_Seaway_Development_Corporation,SLSDC
-federal,Saint_Lawrence_Seaway_Development_Corporation,Great_Lakes_Saint_Lawrence_Seaway_Development_Corporation
-federal,Saint_Lawrence_Seaway_Development_Corporation,Great_Lakes_St._Lawrence_Seaway_Development_Corporation
-federal,Saint_Lawrence_Seaway_Development_Corporation,St._Lawrence_Seaway_Development_Corporation
-federal,Office_of_Science,Science_Office
-federal,Securities_and_Exchange_Commission,SEC
-federal,Substance_Abuse_and_Mental_Health_Services_Administration,SAMHSA
-federal,Supreme_Court_of_the_United_States,SCOTUS
-federal,Supreme_Court_of_the_United_States,Supreme_Court
-federal,Susquehanna_River_Basin_Commission,SRBC
-federal,Tennessee_Valley_Authority,TVA
-federal,Transportation_Security_Administration,TSA
-federal,Department_of_the_Treasury,Treasury_Department
-federal,Department_of_the_Treasury,USDT
-federal,Computer_Emergency_Readiness_Team,US_-_CERT
-federal,Army_Combined_Arms_Center,USACAC
-federal,Army_Environmental_Command,USAEC
+federal,Privacy and Civil Liberties Oversight Board,PCLOB
+federal,Saint Lawrence Seaway Development Corporation,SLSDC
+federal,Saint Lawrence Seaway Development Corporation,Great Lakes Saint Lawrence Seaway Development Corporation
+federal,Saint Lawrence Seaway Development Corporation,Great Lakes St. Lawrence Seaway Development Corporation
+federal,Saint Lawrence Seaway Development Corporation,St. Lawrence Seaway Development Corporation
+federal,Office of Science,Science Office
+federal,Securities and Exchange Commission,SEC
+federal,Substance Abuse and Mental Health Services Administration,SAMHSA
+federal,Supreme Court of the United States,SCOTUS
+federal,Supreme Court of the United States,Supreme Court
+federal,Susquehanna River Basin Commission,SRBC
+federal,Tennessee Valley Authority,TVA
+federal,Transportation Security Administration,TSA
+federal,Department of the Treasury,Treasury Department
+federal,Department of the Treasury,USDT
+federal,Computer Emergency Readiness Team,US-CERT
+federal,Army Combined Arms Center,USACAC
+federal,Army Environmental Command,USAEC
 federal,USAGov,
-federal,Army_Public_Health_Center,USAPHC
-federal,Army_Alaska,USARAK
-federal,Army_Reserve_Command,USARC
-federal,Agricultural_Marketing_Service,USDA_-_Agricultural_Marketing_Service
-federal,Agricultural_Marketing_Service,USDA_Agricultural_Marketing_Service
-federal,Agricultural_Marketing_Service,USDA_AMS
-federal,Agricultural_Marketing_Service,USDA_-_AMS
-federal,Agricultural_Marketing_Service,USDAAMS
-federal,Agricultural_Research_Service,USDA_-_Agricultural_Research_Service
-federal,Agricultural_Research_Service,USDA_Agricultural_Research_Service
-federal,Agricultural_Research_Service,USDA_ARS
-federal,Agricultural_Research_Service,USDA_-_ARS
-federal,Agricultural_Research_Service,USDAARS
-federal,Economic_Research_Service,USDA_-_Economic_Research_Service
-federal,Economic_Research_Service,USDA_Economic_Research_Service
-federal,Economic_Research_Service,USDA_ERS
-federal,Economic_Research_Service,USDA_-_ERS
-federal,Economic_Research_Service,USDAERS
-federal,Foreign_Agricultural_Service,USDA_-_Foreign_Agricultural_Service
-federal,Foreign_Agricultural_Service,USDA_Foreign_Agricultural_Service
-federal,Foreign_Agricultural_Service,USDA_FAS
-federal,Foreign_Agricultural_Service,USDA_-_FAS
-federal,Foreign_Agricultural_Service,USDAFAS
-federal,USDA_Office_of_the_Chief_Economist,USDA_-_Office_of_the_Chief_Economist
-federal,USDA_Office_of_the_Chief_Economist,USDA_OCE
-federal,USDA_Office_of_the_Chief_Economist,USDA_-_OCE
-federal,USDA_Office_of_the_Chief_Economist,USDAOCE
-federal,USDA_Wildlife_Services,USDA_WS
-federal,USDA_Wildlife_Services,USDA_-_WS
-federal,Voice_of_America,VoA
-federal,Voice_of_America,VOA
-federal,Wage_and_Hour_Division,WHD
-California,Sustainable_Groundwater_Management_Act,SGMA
-California,Data_Exchange_Center,CDEC
-California,Irrigation_Management_Information_System,CIMIS
-California,Central_Valley_Regional_Water_Quality_Control_Board,CVRWQCB
-California,Division_of_Drinking Water,DDW
-local,Groundwater_Sustainability_Plan,GSP
-local,San_Joaquin_River_Restoration_Program,SJRRP
-federal,National_Cooperative_Soil_Survey_Geographic_Database,SSURGO
-federal,National_Cooperative_Soil_Survey_Geographic_Database,Soil_Survey_Geographic_Database
-local,Integrated_Regional_Water_Management_Plan,IRWMP
-local,Integrated_Regional_Water_Management,IRWM
-,Precipitation_-_Elevation_Regressions_on_Independent_Slopes_Model,PRISM
-California,Geologic_Energy_Management_Division,CalGEM
-California,Statewide_Groundwater_Elevation_Monitoring,CASGEM
-,Groundwater_Dependent_Ecosystem,GDE
-local,Groundwater_Sustainability_Agency,GSA
-,Groundwater_Management_Plan,GWMP
-California,Irrigated_Lands_Regulatory_Program,ILRP
-local,Regional_Water_Quality_Control_Board,RWQCB
-local,Central_Coast_Regional_Water_Quality_Control_Board,CCRWQCB
-local,North_Coast_Regional_Water_Quality_Control_Board,NCRWQCB
-California,Environmental_Data_Exchange_Network,CEDEN
-federal,National_Centers_for_Environmental_Information,NCEI
-federal,National_Centers_for_Environmental_Information,NOAA_NCEI
-federal,National_Centers_for_Environmental_Information,National_Climatic_Data_Center
-federal,National_Centers_for_Environmental_Information,NCDC
-federal,Safe_Drinking_Water_Information_System,SDWIS
-local,Association_of_Monterey_Bay_Area_Governments,AMBAG
-local,Central_Coast_Groundwater_Coalition,CCGC
-California,Environmental_Quality_Act,CEQA
-federal,Comprehensive_Environmental_Response_Compensation_and_Liability_Act,CERCLA
-federal,Public_Land_Survey_System,PLSS
-California,Department_of_Conservation_Division_of_Oil_Gas_and_Geothermal_Resources,DOGGR
-,Natural_Communities_Commonly_Associated_with_Groundwater,NCCAG
-federal,National_Environmental_Policy_Act,NEPA
-federal,National_Pollutant_Discharge_Elimination_System,NPDES
-federal,National_Water_Information_System,NWIS
-federal,National_Water_Quality_Monitoring_Council,NWQMC
-California,University_of_California_Water_Security_and_Sustainability_Research_Initiative,UCWSSRI
-California,University_of_California_Water_Security_and_Sustainability_Research_Initiative,UC_Water_Security_and_Sustainability_Research_Initiative
-,Disadvantaged_Community,DAC
-,Disadvantaged_Communities,DACs
-federal,Environmental_Quality_Incentives_Program,EQIP
-,Interferometric_Synthetic_Aperture_Radar,InSAR
-,Maximum_Contaminant_Level,MCL
-local,Northern_California_Water_Association,NCWA
-local,Northeastern_California_Water_Association,NECWA
-local,Pacific_Gas_and_Electric,PG&E
-California,University_of_California_Cooperative_Extension,UCCE
-California,University_of_California_Cooperative_Extension,UCCE
-California,Groundwater_Ambient_Monitoring_and_Assessment,GAMA
-federal,Climate_Reference_Network,USCRN
+federal,Army Public Health Center,USAPHC
+federal,Army Alaska,USARAK
+federal,Army Reserve Command,USARC
+federal,Agricultural Marketing Service,USDA-Agricultural Marketing Service
+federal,Agricultural Marketing Service,USDA Agricultural Marketing Service
+federal,Agricultural Marketing Service,USDA AMS
+federal,Agricultural Marketing Service,USDA-AMS
+federal,Agricultural Marketing Service,USDAAMS
+federal,Agricultural Research Service,USDA-Agricultural Research Service
+federal,Agricultural Research Service,USDA Agricultural Research Service
+federal,Agricultural Research Service,USDA ARS
+federal,Agricultural Research Service,USDA-ARS
+federal,Agricultural Research Service,USDAARS
+federal,Economic Research Service,USDA-Economic Research Service
+federal,Economic Research Service,USDA Economic Research Service
+federal,Economic Research Service,USDA ERS
+federal,Economic Research Service,USDA-ERS
+federal,Economic Research Service,USDAERS
+federal,Foreign Agricultural Service,USDA-Foreign Agricultural Service
+federal,Foreign Agricultural Service,USDA Foreign Agricultural Service
+federal,Foreign Agricultural Service,USDA FAS
+federal,Foreign Agricultural Service,USDA-FAS
+federal,Foreign Agricultural Service,USDAFAS
+federal,USDA Office of the Chief Economist,USDA-Office of the Chief Economist
+federal,USDA Office of the Chief Economist,USDA OCE
+federal,USDA Office of the Chief Economist,USDA-OCE
+federal,USDA Office of the Chief Economist,USDAOCE
+federal,USDA Wildlife Services,USDA WS
+federal,USDA Wildlife Services,USDA-WS
+federal,Voice of America,VoA
+federal,Voice of America,VOA
+federal,Wage and Hour Division,WHD
+California,Sustainable Groundwater Management Act,SGMA
+California,Data Exchange Center,CDEC
+California,Irrigation Management Information System,CIMIS
+California,Central Valley Regional Water Quality Control Board,CVRWQCB
+California,Division of Drinking Water,DDW
+local,San Joaquin River Restoration Program,SJRRP
+federal,National Cooperative Soil Survey Geographic Database,SSURGO
+federal,National Cooperative Soil Survey Geographic Database,Soil Survey Geographic Database
+California,Geologic Energy Management Division,CalGEM
+California,Statewide Groundwater Elevation Monitoring,CASGEM
+California,Irrigated Lands Regulatory Program,ILRP
+local,Central Coast Regional Water Quality Control Board,CCRWQCB
+local,North Coast Regional Water Quality Control Board,NCRWQCB
+California,Environmental Data Exchange Network,CEDEN
+federal,National Centers for Environmental Information,NCEI
+federal,National Centers for Environmental Information,NOAA NCEI
+federal,National Centers for Environmental Information,National Climatic Data Center
+federal,National Centers for Environmental Information,NCDC
+federal,Safe Drinking Water Information System,SDWIS
+local,Association of Monterey Bay Area Governments,AMBAG
+local,Central Coast Groundwater Coalition,CCGC
+California,Environmental Quality Act,CEQA
+federal,Comprehensive Environmental Response Compensation and Liability Act,CERCLA
+federal,Public Land Survey System,PLSS
+California,Department of Conservation Division of Oil Gas and Geothermal Resources,DOGGR
+federal,National Environmental Policy Act,NEPA
+federal,National Pollutant Discharge Elimination System,NPDES
+federal,National Water Information System,NWIS
+federal,National Water Quality Monitoring Council,NWQMC
+California,University of California Water Security and Sustainability Research Initiative,UCWSSRI
+California,University of California Water Security and Sustainability Research Initiative,UC Water Security and Sustainability Research Initiative
+federal,Environmental Quality Incentives Program,EQIP
+local,Northern California Water Association,NCWA
+local,Northeastern California Water Association,NECWA
+local,Pacific Gas and Electric,PG&E
+California,University of California Cooperative Extension,UCCE
+California,University of California Cooperative Extension,UCCE
+California,Groundwater Ambient Monitoring and Assessment,GAMA
+federal,Climate Reference Network,USCRN

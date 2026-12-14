@@ -7,6 +7,9 @@
 # Columns:
 #   n_pdfs          source PDFs belonging to the Region_Year
 #   pdf_pages       sum of source-PDF page counts (pdftools::pdf_info)
+#   ocr_pages       pages whose text came from OCR (step 01 source ocr*)
+#   ocr_rejected    pages OCR'd but discarded as junk (tables, charts)
+#   skipped_pages   empty pages not OCR'd: blank, figure/map/photo, or OCR off
 #   clean_rows      sum of clean-parquet rows (pages carried into cleaning)
 #   clean_nonblank  sum of clean-parquet rows whose text is not blank
 #   extract_nodes   nrow(raw extract $nodelist)
@@ -35,6 +38,7 @@ suppressPackageStartupMessages({
 source("code/utils.R")   # region_year_key(), atomic_write()
 
 pdf_dir       <- "tijuanabox/core_data/plan_pdfs"
+raw_pages_dir <- "tijuanabox/core_data/plan_txts_raw_pages"
 clean_dir     <- "tijuanabox/core_data/plan_txts_clean"
 extract_dir   <- "tijuanabox/core_data/raw_extracted_networks"
 disambig_dir  <- "tijuanabox/core_data/disambiguated_extracted_networks"
@@ -60,6 +64,21 @@ pdf_dt <- if (length(pdf_files)) rbindlist(lapply(pdf_files, function(f) {
 pdf_agg <- pdf_dt[!is.na(Region_Year),
                   .(n_pdfs = .N, pdf_pages = sum(pdf_pages, na.rm = TRUE)),
                   by = Region_Year]
+
+# 1b. Raw pages: how step 01 got each page's text, aggregated to Region_Year
+raw_files <- list_or_empty(raw_pages_dir, "\\.parquet$")
+raw_dt <- if (length(raw_files)) rbindlist(lapply(raw_files, function(f) {
+  src <- tryCatch(arrow::read_parquet(f, col_select = "source")$source,
+                  error = function(e) NULL)   # NULL: missing or pre-OCR output
+  data.table(Region_Year   = region_year_key(f),
+             ocr_pages     = if (is.null(src)) NA_integer_ else sum(src %in% c("ocr", "ocr_garbled")),
+             ocr_rejected  = if (is.null(src)) NA_integer_ else sum(src == "ocr_rejected"),
+             skipped_pages = if (is.null(src)) NA_integer_ else sum(src %in% c("blank", "figure", "no_ocr")))
+})) else data.table(Region_Year = character(0))
+raw_agg <- if (nrow(raw_dt)) raw_dt[!is.na(Region_Year),
+                  lapply(.SD, sum),   # NA if any PDF predates the source column
+                  by = Region_Year,
+                  .SDcols = c("ocr_pages", "ocr_rejected", "skipped_pages")] else raw_dt
 
 # 2. Clean parquet: rows + non-blank rows, aggregated to Region_Year ---------
 clean_files <- list_or_empty(clean_dir, "\\.parquet$")
@@ -108,7 +127,7 @@ graph_dt <- if (length(graph_files)) rbindlist(lapply(graph_files, function(f) {
 
 # Join (full outer across all stages) ---------------------------------------
 merge_all <- function(x, y) merge(x, y, by = "Region_Year", all = TRUE)
-audit <- Reduce(merge_all, list(pdf_agg, clean_agg, extract_dt, disambig_dt, graph_dt))
+audit <- Reduce(merge_all, list(pdf_agg, raw_agg, clean_agg, extract_dt, disambig_dt, graph_dt))
 setorder(audit, Region_Year)
 
 audit[, status := fifelse(is.na(pdf_pages),      "missing_pdf",
