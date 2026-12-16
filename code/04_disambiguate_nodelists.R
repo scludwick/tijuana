@@ -30,6 +30,10 @@
 #       textnet_extract object with entity names canonicalized; nodelist
 #       gains raw_entity_name preserving the pre-disambig surface form.
 #   disambiguated_extracts.RDS  (combined list, parity with raw_extracts.RDS)
+#   entity_resolution/alias_maps/<Region_Year>.csv
+#       the alias -> canonical map actually used, with provenance (source =
+#       acronym_frontmatter / acronym_intext / dict:<key> /
+#       unresolved_collision), exact_hit and bare_alias flags. Read by 04b.
 #
 # Run from the repo root:  Rscript code/04_disambiguate_nodelists.R
 # Flags (CLOBBER, TESTING, TESTING_N) come from code/_config.R (sourced via
@@ -48,7 +52,9 @@ raw_dir        <- "tijuanabox/core_data/raw_extracted_networks"
 clean_dir      <- "tijuanabox/core_data/plan_txts_clean"
 raw_pages_dir  <- "tijuanabox/core_data/plan_txts_raw_pages"
 out_dir        <- "tijuanabox/core_data/disambiguated_extracted_networks"
+alias_dir      <- "tijuanabox/core_data/entity_resolution/alias_maps"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(alias_dir, recursive = TRUE, showWarnings = FALSE)
 
 try_drop <- "^US_|^U_S_|^United_States_|^UnitedStates_"
 
@@ -87,19 +93,18 @@ global_dict <- build_global_dict()
 message("  global_dict: ", nrow(global_dict), " alias->canonical pair(s)")
 
 # === Acronym mining (per Region_Year) ===
-# Uses the shared mine_acronyms() in utils.R (extract_front_matter_acronyms()
-# on the raw pages + find_intext_acronyms() on the clean text, front-matter
-# winning on collision). The same function feeds the parse step's entity
-# ruler, so the two stages stay in sync from one implementation. Here we gather
-# the Region_Year's member PDFs and pass their parquets to the miner.
-mine_acronyms_for_ry <- function(ry) {
+# Uses the shared miners in utils.R (extract_front_matter_acronyms() on the
+# raw pages + find_intext_acronyms() on the clean text, front-matter winning
+# on collision). The same code feeds the parse step's entity ruler, so the
+# two stages stay in sync. Here we gather the Region_Year's member PDFs, mine
+# them, and tag each acronym with where it was found (for the alias audit).
+ry_member_files <- function(ry) {
   clean_files <- list.files(clean_dir, pattern = "\\.parquet$", full.names = TRUE)
   clean_files <- clean_files[!is.na(region_year_key(clean_files)) &
                              region_year_key(clean_files) == ry]
   rawpg_files <- list.files(raw_pages_dir, pattern = "\\.parquet$", full.names = TRUE)
   rawpg_files <- rawpg_files[!is.na(region_year_key(rawpg_files)) &
                              region_year_key(rawpg_files) == ry]
-
   if (length(clean_files) == 0L) {
     warning("No cleaned parquet(s) for ", ry, " in ", clean_dir,
             " — acronym mining limited to front-matter (if any).")
@@ -109,44 +114,120 @@ mine_acronyms_for_ry <- function(ry) {
             " — front-matter acronyms skipped. Re-run code/01_pdftotext.py to ",
             "populate raw pages.")
   }
+  list(clean = clean_files, rawpg = rawpg_files)
+}
 
-  mine_acronyms(clean_files, rawpg_files)
+mine_acronyms_for_ry <- function(files) {
+  fm <- mine_frontmatter_acronyms(files$rawpg)
+  il <- mine_intext_acronyms(lapply(files$clean, function(f) arrow::read_parquet(f)$text))
+  mined <- combine_acronyms(fm, il)
+  fm_acr <- if (nrow(fm)) textNet::clean_entities(fm$acronym) else character(0)
+  mined[, source := fifelse(acronym %in% fm_acr, "acronym_frontmatter", "acronym_intext")]
+  mined
+}
+
+# One string holding the Region_Year's cleaned text and raw pages (the raw
+# pages keep front-matter glossaries that step 02 may drop). Used to decide
+# which expansion of a colliding alias the plan actually uses.
+plan_text <- function(files) {
+  txt <- c(unlist(lapply(files$clean, function(f) arrow::read_parquet(f)$text)),
+           unlist(lapply(files$rawpg, function(f) arrow::read_parquet(f)$raw_text)))
+  paste(txt[!is.na(txt)], collapse = "\n")
+}
+
+# Whole-word, case-insensitive regex for a concatenated entity name in prose
+# (any punctuation/whitespace between tokens; U.S.-style dotted initialisms).
+# Ported from kings step4.
+name_regex <- function(x) {
+  toks <- strsplit(x, "_", fixed = TRUE)[[1]]
+  toks <- stringr::str_escape(toks[nzchar(toks)])
+  inits <- grepl("^[A-Z]{2,5}$", toks)
+  toks[inits] <- vapply(strsplit(toks[inits], ""), paste, character(1), collapse = "\\.?")
+  paste0("(?i)\\b", paste(toks, collapse = "[^[:alnum:]]+"), "\\b")
+}
+
+# Resolve one alias (`from`) that maps to several expansions. Ported from the
+# kings step4 rule, which replaced "longest expansion wins": two sources can
+# expand the same acronym to different organizations, and the longer one is
+# not the likelier one.
+#   1. Candidates that are the same organization (org_group_key) count as
+#      one; the longest spelling of the group is used.
+#   2. If exactly one group was defined by this plan's own acronym mining,
+#      it wins (the plan's own definition is authoritative).
+#   3. Otherwise, if exactly one group is observed in the plan's text, it
+#      wins.
+#   4. Otherwise (none or several observed) the alias is left as written.
+# Losing candidates are dropped, not aliased to the winner.
+# Organization key for collision grouping: the merge key, with a California_/
+# State_of_California_/US_ prefix folded onto the bare name only when a single
+# such prefix occurs among the candidates (kings group_orgs): CDPH ->
+# Department_of_Public_Health and California_Department_of_Public_Health is
+# one organization, but US_ and California_X stay two.
+org_group_key <- function(to) {
+  k      <- normalize_name_key(to)
+  prefix <- stringr::str_extract(k, "^(state_of_california|california|united_states|us)_")
+  bare   <- ifelse(is.na(prefix), k, substring(k, nchar(prefix) + 1L))
+  org    <- k
+  for (b in unique(bare)) {
+    pre_b <- unique(prefix[bare == b & !is.na(prefix)])
+    if (length(pre_b) <= 1L) org[bare == b] <- b
+  }
+  org
+}
+
+resolve_dup_from <- function(cands, get_txt) {
+  grp <- split(cands, org_group_key(cands$to))
+  if (length(grp) > 1L) {
+    mined <- vapply(grp, function(g) any(startsWith(g$source, "acronym_")), logical(1))
+    if (sum(mined) == 1L) {
+      grp <- grp[mined]
+    } else {
+      txt <- get_txt()
+      observed <- vapply(grp, function(g)
+        any(vapply(g$to, function(n) stringr::str_detect(txt, name_regex(n)), logical(1))),
+        logical(1))
+      if (sum(observed) != 1L) return(NULL)
+      grp <- grp[observed]
+    }
+  }
+  g <- grp[[1]]
+  g[which.max(nchar(g$to))]
 }
 
 # === Build per-Region_Year customdt + resolve duplicate `from` keys ===
-# Stack mined acronyms (to = long form, from = acronym) under global_dict
+# Stack mined acronyms (to = long form, from = acronym) over global_dict
 # (to = canonical, from = alias), drop duplicates, and resolve any `from`
-# that maps to more than one `to` (longest `to` wins as canonical; the
-# losing `to` values become aliases of the winner). All rows use
+# that maps to more than one `to` with resolve_dup_from(). All rows use
 # match_partial_entity = TRUE (the per-GSP nicknames source that needed
-# FALSE is not used here).
+# FALSE in kings is not used here). Every plan-defined alias is kept.
 build_customdt_for_ry <- function(ry) {
-  acron <- mine_acronyms_for_ry(ry)
+  files <- ry_member_files(ry)
+  acron <- mine_acronyms_for_ry(files)
   if (nrow(acron) > 0L) setnames(acron, c("name", "acronym"), c("to", "from"))
-  else acron <- data.table(to = character(0), from = character(0))
+  else acron <- data.table(to = character(0), from = character(0), source = character(0))
 
-  customdt <- unique(rbind(acron, global_dict, fill = TRUE))
+  customdt <- rbind(acron[, .(to, from, source)], global_dict, fill = TRUE)
   customdt <- customdt[!is.na(to) & !is.na(from) &
                        nchar(to) > 0 & nchar(from) > 0 & to != from]
-  customdt$match_partial_entity <- TRUE
+  customdt <- unique(customdt, by = c("to", "from"))   # acronyms listed first win
 
-  fromgroups <- table(customdt$from)
-  fromgroups <- fromgroups[fromgroups > 1]
-  if (length(fromgroups) > 0L) {
-    for (k in seq_along(fromgroups)) {
-      dup_from <- names(fromgroups)[k]
-      tos      <- customdt[from == dup_from]$to
-      keepto   <- tos[order(-nchar(tos))][1]   # longest (most specific) wins
-      makefrom <- setdiff(tos, keepto)
-      customdt <- customdt[!(from %in% dup_from)]
-      customdt <- rbind(customdt, list(keepto, dup_from, TRUE))
-      for (mf in makefrom) {
-        if (!is.na(mf) && nzchar(mf) && !(mf %in% customdt$from)) {
-          customdt <- rbind(customdt, list(keepto, mf, TRUE))
-        }
-      }
-    }
+  txt_cache <- NULL
+  get_txt <- function() {
+    if (is.null(txt_cache)) txt_cache <<- plan_text(files)
+    txt_cache
   }
+  dups <- customdt[, .N, by = from][N > 1L, from]
+  unresolved <- character(0)
+  if (length(dups)) {
+    resolved <- rbindlist(lapply(dups, function(d) {
+      r <- resolve_dup_from(customdt[from == d], get_txt)
+      if (is.null(r)) unresolved <<- c(unresolved, d)
+      r
+    }))
+    customdt <- rbind(customdt[!from %in% dups], resolved)
+  }
+  customdt$match_partial_entity <- TRUE
+  attr(customdt, "unresolved") <- unresolved
   customdt
 }
 
@@ -170,6 +251,23 @@ for (m in todo_idx) {
     edgenodelist$edgelist$source      <- clean_entities(edgenodelist$edgelist$source)
     edgenodelist$edgelist$target      <- clean_entities(edgenodelist$edgelist$target)
     edgenodelist$nodelist$entity_name <- clean_entities(edgenodelist$nodelist$entity_name)
+
+    # Alias audit: the resolved map with each row's provenance, whether the
+    # alias occurs verbatim as a node, and a bare_alias flag for single
+    # capitalized words used as aliases ("Sacramento" -> City_of_Sacramento),
+    # which are kept but easy to revisit. Unresolved collisions are listed
+    # with to = NA.
+    unres <- attr(customdt, "unresolved")
+    audit <- rbind(
+      customdt[, .(ry = ry, from, to, source,
+                   exact_hit = from %in% edgenodelist$nodelist$entity_name,
+                   bare_alias = grepl("^[A-Z][a-z]+$", from))],
+      data.table(ry = rep(ry, length(unres)), from = unres, to = NA_character_,
+                 source = rep("unresolved_collision", length(unres)),
+                 exact_hit = unres %in% edgenodelist$nodelist$entity_name,
+                 bare_alias = grepl("^[A-Z][a-z]+$", unres)))
+    atomic_write(file.path(alias_dir, paste0(ry, ".csv")),
+                 function(p) fwrite(audit, p))
 
     edgenodelist <- disambiguate(
       from                 = as.list(customdt$from),

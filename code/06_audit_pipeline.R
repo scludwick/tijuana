@@ -15,6 +15,7 @@
 #   extract_nodes   nrow(raw extract $nodelist)
 #   extract_edges   nrow(raw extract $edgelist)
 #   disambig_nodes  nrow(disambiguated $nodelist)
+#   resolved_nodes  nrow(resolved $nodelist) after the 04b crosswalk (04d)
 #   graph_nodes     igraph::vcount(multiplex)
 #   graph_edges     igraph::ecount(multiplex)
 #   status          ok / missing_<stage>
@@ -42,6 +43,8 @@ raw_pages_dir <- "tijuanabox/core_data/plan_txts_raw_pages"
 clean_dir     <- "tijuanabox/core_data/plan_txts_clean"
 extract_dir   <- "tijuanabox/core_data/raw_extracted_networks"
 disambig_dir  <- "tijuanabox/core_data/disambiguated_extracted_networks"
+resolved_dir  <- "tijuanabox/core_data/resolved_extracted_networks"
+er_dir        <- "tijuanabox/core_data/entity_resolution"
 multiplex_dir <- "tijuanabox/core_data/igraph_objects/multiplex"
 out_csv       <- "output/pipeline_audit.csv"
 
@@ -115,6 +118,15 @@ disambig_dt <- if (length(disambig_files)) rbindlist(lapply(disambig_files, func
              disambig_nodes = if (is.null(obj)) NA_integer_ else nrow(obj$nodelist))
 })) else data.table(Region_Year = character(0))
 
+# 4b. Resolved extracts (per Region_Year, after the crosswalk) --------------
+resolved_files <- list_or_empty(resolved_dir, "\\.RDS$")
+cat(sprintf("Resolved:      %d\n", length(resolved_files)))
+resolved_dt <- if (length(resolved_files)) rbindlist(lapply(resolved_files, function(f) {
+  obj <- tryCatch(readRDS(f), error = function(e) NULL)
+  data.table(Region_Year    = extract_ry(f),
+             resolved_nodes = if (is.null(obj)) NA_integer_ else nrow(obj$nodelist))
+})) else data.table(Region_Year = character(0))
+
 # 5. Multiplex graphs (per Region_Year) -------------------------------------
 graph_files <- list_or_empty(multiplex_dir, "\\.RDS$")
 cat(sprintf("Multiplex:     %d\n\n", length(graph_files)))
@@ -127,17 +139,41 @@ graph_dt <- if (length(graph_files)) rbindlist(lapply(graph_files, function(f) {
 
 # Join (full outer across all stages) ---------------------------------------
 merge_all <- function(x, y) merge(x, y, by = "Region_Year", all = TRUE)
-audit <- Reduce(merge_all, list(pdf_agg, raw_agg, clean_agg, extract_dt, disambig_dt, graph_dt))
+audit <- Reduce(merge_all, list(pdf_agg, raw_agg, clean_agg, extract_dt, disambig_dt,
+                                resolved_dt, graph_dt))
 setorder(audit, Region_Year)
 
 audit[, status := fifelse(is.na(pdf_pages),      "missing_pdf",
                   fifelse(is.na(clean_nonblank), "missing_clean",
                   fifelse(is.na(extract_nodes),  "missing_extract",
                   fifelse(is.na(disambig_nodes), "missing_disambig",
-                  fifelse(is.na(graph_nodes),    "missing_graph", "ok")))))]
+                  fifelse(is.na(resolved_nodes), "missing_resolved",
+                  fifelse(is.na(graph_nodes),    "missing_graph", "ok"))))))]
 
 cat("File status summary:\n")
 print(audit[, .(n = .N), by = status])
+
+# Entity-resolution summary (corpus-wide, from 04b / 04c) --------------------
+xw_csv <- file.path(er_dir, "entity_crosswalk.csv")
+if (file.exists(xw_csv)) {
+  xw <- fread(xw_csv, select = c("match_tier", "cross_tier", "match_rule"))
+  cat("\nCrosswalk (ry, name) rows by match tier:\n"); print(xw[, .N, by = match_tier][order(-N)])
+  cat("By cross-region tier:\n");                     print(xw[, .N, by = cross_tier][order(-N)])
+}
+rc_csv <- file.path(er_dir, "review_candidates.csv")
+if (file.exists(rc_csv)) {
+  rc <- fread(rc_csv)
+  sc_csv <- file.path(er_dir, "llm_screen.csv")
+  screened <- if (file.exists(sc_csv)) sum(rc$pair_key %in% fread(sc_csv)$pair_key) else 0L
+  cat(sprintf("Review candidates: %d (%d screened by Claude, %d pending)\n",
+              nrow(rc), screened, nrow(rc) - screened))
+}
+q_csv <- file.path(er_dir, "human_review_queue.csv")
+if (file.exists(q_csv)) {
+  q <- fread(q_csv, colClasses = "character")
+  cat(sprintf("Human review queue: %d row(s), %d still undecided\n",
+              nrow(q), sum(!nzchar(q$human_decision))))
+}
 
 dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 atomic_write(out_csv, function(p) write.csv(audit, p, row.names = FALSE))

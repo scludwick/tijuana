@@ -129,12 +129,52 @@ load_alias_pairs <- function(f) {
 # Build the full alias->canonical map from every dictionary in DICT_KEYS,
 # dropping NA / empty / self-mapping rows. This is the `global_dict` the
 # disambiguation step stacks under each Region_Year's mined acronyms.
+#
+# Returns (to, from, source) where source = "dict:<key>" (first dictionary
+# listing the pair). Aliases that are MORE specific than their canonical by a
+# direction word ("Upper Sacramento River" -> "Sacramento River") are dropped:
+# they name a different (sub)feature, and folding them is a false merge.
+# Acronyms whose expansion carries the direction word (EBMUD) are unaffected.
 build_global_dict <- function(keys = DICT_KEYS) {
   csvs <- vapply(keys, dict_path, character(1))
-  gd   <- data.table::rbindlist(lapply(csvs, load_alias_pairs))
-  unique(gd[!is.na(to) & !is.na(from) &
-            nchar(to) > 0 & nchar(from) > 0 &
-            to != from])
+  gd   <- data.table::rbindlist(lapply(seq_along(csvs), function(i) {
+    p <- load_alias_pairs(csvs[i])
+    if (!is.null(p) && nrow(p)) p[, source := paste0("dict:", keys[i])]
+    p
+  }))
+  gd <- gd[!is.na(to) & !is.na(from) & nchar(to) > 0 & nchar(from) > 0 &
+           to != from]
+  gd <- unique(gd, by = c("to", "from"))
+  extra_dir <- mapply(function(f, t) {
+    grepl("_", f, fixed = TRUE) &&   # spelled-out alias, not an acronym (MID)
+    length(setdiff(intersect(name_tokens(normalize_name_key(f))[[1]], DIRECTION_TOKENS),
+                   name_tokens(normalize_name_key(t))[[1]])) > 0L
+  }, gd$from, gd$to)
+  if (any(extra_dir)) {
+    message("  build_global_dict: dropped ", sum(extra_dir),
+            " direction-qualified alias(es), e.g. ",
+            paste(head(paste(gd$from[extra_dir], "->", gd$to[extra_dir]), 3),
+                  collapse = "; "))
+  }
+  gd <- gd[!extra_dir]
+  # GSA member-agency aliases (kings GSP context): the GSA dictionary lists
+  # an agency's own name as an alias of its GSA ("County of Monterey" ->
+  # "County of Monterey GSA"). In IRWM plans that would rewrite the agency
+  # itself into its GSA role, a false merge, so these are dropped.
+  is_gsa_member <- is_gsa_member_alias(gd$from, gd$to)
+  if (any(is_gsa_member)) {
+    message("  build_global_dict: dropped ", sum(is_gsa_member),
+            " GSA member-agency alias(es), e.g. ",
+            paste(head(paste(gd$from[is_gsa_member], "->", gd$to[is_gsa_member]), 2),
+                  collapse = "; "))
+  }
+  gd[!is_gsa_member]
+}
+
+# TRUE where `to` is `from` plus a trailing GSA designation.
+is_gsa_member_alias <- function(from, to) {
+  kf <- normalize_name_key(from); kt <- normalize_name_key(to)
+  grepl("_(gsa|groundwater_sustainability_agency)$", kt) & startsWith(kt, paste0(kf, "_"))
 }
 
 # --- Entity-ruler labels (parse step) -------------------------------------
@@ -372,6 +412,231 @@ mine_acronyms <- function(clean_files = character(0), rawpg_files = character(0)
   fm <- mine_frontmatter_acronyms(rawpg_files)
   il <- mine_intext_acronyms(lapply(clean_files, function(f) arrow::read_parquet(f)$text))
   combine_acronyms(fm, il)
+}
+
+# === Entity matching (crosswalk step 04b) ====================================
+# Building blocks for nominal entity matching. The ground rules:
+#   1. precision over recall: an unmerged duplicate beats a false merge;
+#   2. nominal evidence only: two names are matched because their *strings*
+#      say they are the same (spelling, format, word order, elaboration),
+#      never because of outside knowledge that differently named things are
+#      the same entity.
+# Names here are the post-step-04 entity names (lowercase, "_"-concatenated).
+
+# Tokens that name no particular entity on their own ("the project", "the
+# region", "participating agencies"). A name made only of these is generic.
+GENERIC_TOKENS <- c(
+  # heads
+  "project", "projects", "plan", "plans", "program", "programs", "region",
+  "regions", "county", "counties", "state", "states", "district", "districts",
+  "city", "cities", "town", "towns", "board", "boards", "agency", "agencies",
+  "authority", "authorities", "commission", "commissions", "council",
+  "councils", "committee", "committees", "department", "departments",
+  "group", "groups", "rwmg", "rwmgs", "irwm", "irwmp", "irwmps", "tribe",
+  "tribes", "partner", "partners", "stakeholder", "stakeholders", "member",
+  "members", "entity", "entities", "organization", "organizations",
+  "government", "governments", "community", "communities", "public", "staff",
+  "applicant", "applicants", "sponsor", "sponsors", "proponent", "proponents",
+  "consultant", "consultants", "utility", "utilities", "area", "areas",
+  "we", "us", "our", "they", "it", "partnership", "partnerships",
+  # modifiers
+  "regional", "local", "participating", "lead", "managing", "implementing",
+  "responsible", "other", "all", "various", "each", "such", "said", "this",
+  "these", "those", "its", "their", "integrated", "water", "management",
+  "planning", "federal", "municipal", "special", "nonprofit", "non", "profit",
+  "tribal", "appropriate")
+
+# Words that describe what kind of body something is but do not identify
+# which one. A name is "distinctive" (eligible for cross-region linking) only
+# if it has a token outside this set (see is_distinctive_token()).
+ROLE_TOKENS <- unique(c(GENERIC_TOKENS,
+  "california", "united", "national", "american", "resources", "resource",
+  "quality", "control", "conservation", "flood", "sanitation", "sanitary",
+  "irrigation", "groundwater", "sustainability", "sustainable", "advisory",
+  "technical", "steering", "executive", "association", "associations",
+  "joint", "powers", "service", "services", "works", "division", "office",
+  "bureau", "environmental", "protection", "health", "conservancy",
+  "foundation", "coalition", "alliance", "institute", "center", "university",
+  "college", "company", "corporation", "inc", "llc", "river", "creek",
+  "basin", "subbasin", "watershed", "valley", "lake", "bay", "fish",
+  "wildlife", "forest", "parks", "park", "recreation", "transportation",
+  "engineers", "army", "corps", "reclamation", "geological", "survey",
+  "mutual", "wastewater", "stormwater", "recycled", "supply", "storage",
+  "development", "trust", "fund", "act", "code", "section", "chapter",
+  "article", "paragraph", "appendix", "table", "figure", "volume",
+  "proposition", "bill", "senate", "assembly", "order", "permit", "report",
+  "study", "assessment", "policy", "regulation", "regulations"))
+
+# Direction / qualifier words. Two names that differ in these name different
+# things ("Upper X" vs "X", "North X" vs "South X").
+DIRECTION_TOKENS <- c("north", "south", "east", "west", "northern", "southern",
+                      "eastern", "western", "upper", "lower", "central",
+                      "greater", "new", "old", "middle", "mid", "northeast",
+                      "northwest", "southeast", "southwest", "inner", "outer")
+
+# Statewide laws whose bare names are unambiguous across regions.
+STATEWIDE_LAW_RE <- "^(proposition|prop|senate_bill|assembly_bill|sb|ab)_[0-9]+[a-z]?$"
+
+# spaCy type -> matching family. Names in different families never match
+# (an organization is not a place: "american_river_basin" ORG vs LOC).
+TYPE_FAMILY <- c(ORG = "ORG", GPE = "ORG", FAC = "PLACE", LOC = "PLACE",
+                 LAW = "LAW")
+
+.MATCH_FUNCTION_WORDS <- c("of", "and", "the", "for", "in", "on", "to", "at",
+                           "by", "with", "a", "an")
+.SAFE_ABBREV <- c(dept = "department", dist = "district", assn = "association",
+                  assoc = "association", intl = "international",
+                  natl = "national", govt = "government")
+
+name_tokens <- function(x) {
+  lapply(strsplit(x, "_", fixed = TRUE), function(t) t[nzchar(t)])
+}
+
+# Merge key (normalization ladder N0-N2). Two names with the same key are the
+# same name up to case, punctuation, a possessive or initialism "s"
+# ("clark_s_peak" = "clarks_peak", "u_s_army" = "us_army"), a leading "the",
+# dangling trailing function words ("propositions_84_and"), "&" vs "and" and
+# a few unambiguous abbreviations. Word order and plurals are NOT folded.
+normalize_name_key <- function(x) {
+  x <- tolower(x)
+  x <- gsub("&", "_and_", x, fixed = TRUE)
+  x <- gsub("[^a-z0-9]+", "_", x)
+  vapply(name_tokens(x), function(t) {
+    if (length(t) == 0L) return("")
+    # possessive / initialism "s": glue onto the previous token
+    s_pos <- which(t == "s")
+    s_pos <- s_pos[s_pos > 1L]
+    for (i in rev(s_pos)) { t[i - 1L] <- paste0(t[i - 1L], "s"); t <- t[-i] }
+    hit <- t %in% names(.SAFE_ABBREV)
+    t[hit] <- .SAFE_ABBREV[t[hit]]
+    while (length(t) > 1L && t[1] == "the") t <- t[-1]
+    while (length(t) > 1L && t[length(t)] %in% .MATCH_FUNCTION_WORDS)
+      t <- t[-length(t)]
+    paste(t, collapse = "_")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# Identifier tokens: anything with a digit, roman numerals, single letters.
+# Names that differ in these are different things (section_2422 / 2642,
+# state_highway_4 / 43, appendix_a / appendix_b, volume_ii / volume_iii).
+is_id_token <- function(t) {
+  grepl("[0-9]", t) | nchar(t) == 1L |
+    grepl("^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$", t)
+}
+
+# Returns NA when a pair may be matched, otherwise the reason it may not.
+# ta, tb: token vectors (from the merge key); fa, fb: type families.
+hard_block <- function(ta, tb, fa = NA, fb = NA) {
+  ida <- sort(ta[is_id_token(ta)]); idb <- sort(tb[is_id_token(tb)])
+  if (!identical(ida, idb)) return("id_token")
+  if (!setequal(intersect(ta, DIRECTION_TOKENS), intersect(tb, DIRECTION_TOKENS)))
+    return("direction")
+  if (!is.na(fa) && !is.na(fb) && fa != fb) return("type_family")
+  NA_character_
+}
+
+# A name is generic when every content token is in GENERIC_TOKENS and it has
+# no identifier token. Dictionary surfaces ("state_water_board") are never
+# generic: the caller passes them in `dict_keys`.
+is_generic_name <- function(keys, dict_keys = character(0)) {
+  vapply(seq_along(keys), function(i) {
+    t <- name_tokens(keys[i])[[1]]
+    t <- t[!t %in% .MATCH_FUNCTION_WORDS]
+    length(t) > 0L && !any(is_id_token(t)) && all(t %in% GENERIC_TOKENS) &&
+      !keys[i] %in% dict_keys
+  }, logical(1))
+}
+
+# Word knowledge used by the typo rule and the distinctiveness test.
+#   common : lowercase English words (kings eng_words.rda, lowercase entries)
+#   known  : common words + proper nouns in eng_words + place/name tokens
+#            from the curated dictionaries
+# hunspell, if installed, is consulted for words outside both lists.
+load_word_knowledge <- function(dict_tokens = character(0)) {
+  e <- new.env()
+  load(file.path(DICT_DIR, "eng_words.rda"), envir = e)
+  w <- get("eng_words", envir = e)
+  w <- w[validUTF8(w)]
+  w <- w[!grepl("'", w, fixed = TRUE)]
+  common <- unique(w[w == tolower(w)])
+  place  <- setdiff(unique(dict_tokens), c(ROLE_TOKENS, .MATCH_FUNCTION_WORDS))
+  place  <- place[nchar(place) >= 3L & !grepl("[0-9]", place)]
+  list(common = common,
+       known  = unique(c(common, tolower(w), place)),
+       place  = place,
+       has_hunspell = requireNamespace("hunspell", quietly = TRUE))
+}
+
+is_known_word <- function(t, wk) {
+  k <- t %in% wk$known
+  if (wk$has_hunspell && any(!k)) k[!k] <- hunspell::hunspell_check(t[!k])
+  k
+}
+
+# A token identifies a particular entity: not a role/generic/function/
+# direction word, not an identifier, at least 3 letters, and either not a
+# common English word or a known place/name token ("orange", "kings").
+is_distinctive_token <- function(t, wk) {
+  !t %in% c(ROLE_TOKENS, .MATCH_FUNCTION_WORDS, DIRECTION_TOKENS) &
+    !is_id_token(t) & nchar(t) >= 3L &
+    (!t %in% wk$common | t %in% wk$place)
+}
+
+# High-confidence typo: same token count, exactly one token differs, by a
+# small edit distance; the rare spelling is not a known word while the
+# common one is; and the rare spelling is used less often. Catches
+# "state_water_resouces_control_board"; leaves "city_of_eureka" /
+# "city_of_yreka" alone (both are known place names).
+# ta, tb: token vectors; na, nb: corpus appearances of each name.
+typo_side <- function(ta, tb, na, nb, wk) {
+  if (length(ta) != length(tb)) return(NA_character_)
+  d <- which(ta != tb)
+  if (length(d) != 1L) return(NA_character_)
+  x <- ta[d]; y <- tb[d]
+  if (min(nchar(x), nchar(y)) < 4L || is_id_token(x) || is_id_token(y))
+    return(NA_character_)
+  lev <- utils::adist(x, y)[1, 1]
+  if (lev > if (min(nchar(x), nchar(y)) < 7L) 1L else 2L) return(NA_character_)
+  # a difference confined to the final letter is a suffix (sierran /
+  # sierras), not a typo
+  if (nchar(x) == nchar(y) && substr(x, 1, nchar(x) - 1L) == substr(y, 1, nchar(y) - 1L))
+    return(NA_character_)
+  # ...as is one extra final letter (sierra / sierran)
+  if (startsWith(x, y) || startsWith(y, x)) return(NA_character_)
+  # acronyms (no vowel) are not spell-checkable (fcwcd / fwwcd)
+  if (!grepl("[aeiouy]", x) || !grepl("[aeiouy]", y)) return(NA_character_)
+  kx <- is_known_word(x, wk); ky <- is_known_word(y, wk)
+  if (kx == ky) return(NA_character_)
+  # the unknown spelling must be the rarer one
+  if (!kx && na < nb) return("a")   # a is the typo
+  if (!ky && nb < na) return("b")
+  NA_character_
+}
+
+# Subunit test: is `child` the full `parent` name plus an organizational-unit
+# suffix ("yolo_county_public_works" + "advisory_board"), or a unit "of" the
+# parent ("board_of_directors_of_<parent>")? Subunits become parent links,
+# never merges.
+.UNIT_MODIFIERS <- c("technical", "advisory", "steering", "executive",
+                     "coordinating", "citizens", "stakeholder", "policy",
+                     "management", "oversight", "planning", "finance",
+                     "governing", "public", "works", "engineering",
+                     "operations", "environmental", "health")
+.UNIT_HEADS <- c("board", "board_of_directors", "board_of_supervisors",
+                 "committee", "subcommittee", "division", "department",
+                 "council", "workgroup", "working_group",
+                 "task_force", "commission")
+is_subunit_extra <- function(extra) {
+  e <- paste(extra, collapse = "_")
+  heads <- paste(.UNIT_HEADS, collapse = "|")
+  mods  <- paste(.UNIT_MODIFIERS, collapse = "|")
+  grepl(paste0("^((", mods, ")_)*(", heads, ")$"), e) ||
+    grepl("^(department|division|office|bureau)_of_[a-z_]+$", e)
+}
+subunit_of_prefix_re <- function() {
+  paste0("^(board_of_directors|board_of_supervisors|governing_board|",
+         "board|advisory_committee|technical_advisory_committee|",
+         "steering_committee)_of_(the_)?")
 }
 
 # === Atomic writes ==========================================================

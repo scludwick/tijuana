@@ -6,7 +6,7 @@
 #
 # Run from the REPO ROOT (the folder containing code/ and tijuanabox/):
 #
-#   ./code/run_pipeline.sh                     # default: 01,02,03,04,05 + audit (06)
+#   ./code/run_pipeline.sh                     # default: 01,02,03,04,04b,04d,05 + audit (06)
 #   ./code/run_pipeline.sh 03 04               # subset (run in the given order)
 #   ./code/run_pipeline.sh --with-scrape       # prepend 00_scraping.R
 #   ./code/run_pipeline.sh --no-audit          # skip the audit at the end
@@ -21,6 +21,9 @@
 # in the default and are run explicitly when you want them:
 #   00_scraping.R               network download of source PDFs (--with-scrape)
 #   XX_find_duplicate_pdfs.py   manual dedupe review (has a --delete mode)
+#   04c_llm_screen_candidates.py  paid Claude pre-screen of borderline entity
+#                                 pairs; takes a mode argument, so run it
+#                                 directly: python3 code/04c_... pilot 50
 # e.g.  ./code/run_pipeline.sh XX_find_duplicate_pdfs.py
 #
 # Dictionary creation is separate (not a pipeline step): the curated dict
@@ -44,6 +47,8 @@ DEFAULT_STEPS=(
   02_cleaningtxt.py
   03_textnet_parse_and_extract.R
   04_disambiguate_nodelists.R
+  04b_build_entity_crosswalk.R
+  04d_apply_crosswalk.R
   05_build_igraphs.R
 )
 AUDIT_STEP="06_audit_pipeline.R"
@@ -83,9 +88,15 @@ resolve_step() {
     echo "${CODE_DIR}/${tok}"; return 0
   fi
   local matches=()
-  for f in "${CODE_DIR}/${tok}"*.R "${CODE_DIR}/${tok}"*.py; do
+  # An exact prefix ("04" -> 04_*.R) wins over longer ones (04b_, 04d_).
+  for f in "${CODE_DIR}/${tok}"_*.R "${CODE_DIR}/${tok}"_*.py; do
     [ -f "$f" ] && matches+=("$f")
   done
+  if [ ${#matches[@]} -eq 0 ]; then
+    for f in "${CODE_DIR}/${tok}"*.R "${CODE_DIR}/${tok}"*.py; do
+      [ -f "$f" ] && matches+=("$f")
+    done
+  fi
   if [ ${#matches[@]} -eq 1 ]; then
     echo "${matches[0]}"; return 0
   elif [ ${#matches[@]} -eq 0 ]; then
