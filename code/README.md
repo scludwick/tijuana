@@ -185,10 +185,14 @@ python3 code/04c_llm_screen_candidates.py promote    # -> code/dicts/entity_over
 ./code/run_pipeline.sh 04b 04d 05                    # apply
 ```
 
-The queue holds every cross-region merge call plus a random sample of
-`REVIEW_SAMPLE_N` (200) within-region calls. Unsampled within-region calls are
-accepted only if Claude's precision on the decided sample is at least
-`ACCEPT_PRECISION` (0.97). Hand decisions can also be added to
+The queue holds every cross-region merge call plus a random sample from each
+within-region stratum (`review_group`): `region_sample` (non-plural pairs,
+`REVIEW_SAMPLE_N` = 200) and three singular/plural strata of `PLURAL_SAMPLE_N`
+(40) each: `plural_inner` (plural word inside the name), `plural_head_geo`
+(plural last word is a geographic feature) and `plural_head_other`. A
+stratum's unsampled calls are accepted only if its sample is fully decided and
+Claude's precision on it is at least `ACCEPT_PRECISION` (0.97). If a stratum
+fails, `FULL_REVIEW=<stratum> ... queue` puts all of its calls in the queue. Hand decisions can also be added to
 `entity_overrides.csv` directly (`name_a, region_a, name_b, region_b,
 decision, source, note`; blank region = any; `parent` means name_a is the
 parent of name_b). Overrides win over every automatic rule.
@@ -225,7 +229,8 @@ the whole pipeline.
 | `RESOLVE_LEVEL` | `LEVEL` (04d) | `corpus` | 04d (`region` = within-region merges only) |
 | `CLAUDE_MODEL` / `CLAUDE_EFFORT` | — | `claude-haiku-5-5` / `medium` | 04c |
 | `REVIEW_SAMPLE_N` / `ACCEPT_PRECISION` | — | `200` / `0.97` | 04c (`queue` / `promote`) |
-| `HUMAN_ONLY_RULES` | — | `plural,cross_plural` | 04c (Claude merge calls under these rules are never auto-accepted; all go to the queue and stay unmerged unless a human says merge) |
+| `PLURAL_SAMPLE_N` | — | `40` | 04c (`queue`: sample size per singular/plural stratum) |
+| `FULL_REVIEW` | — | *(empty)* | 04c (`queue`: comma-separated strata to queue in full, e.g. after a failed sample) |
 | `SKIP_RULES` | — | `cross_region_exact` | 04c (rules never screened; an identical name across regions gives the model nothing to compare, so those names stay unmerged across regions) |
 
 ```bash

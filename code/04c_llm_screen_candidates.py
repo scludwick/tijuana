@@ -21,15 +21,19 @@ Modes (run from the repo root):
              the batch id is saved so `collect` can fetch it later
   collect    fetch finished batches and append results to llm_screen.csv
   queue      build human_review_queue.csv from Claude's SAME/SUBUNIT calls:
-             every cross-region call, plus a random sample of
-             REVIEW_SAMPLE_N (default 200) within-region calls, plus every
-             call from HUMAN_ONLY_RULES (default plural,cross_plural), which
-             are never auto-accepted (review_group says which is which)
-  promote    read the filled-in queue, report sample precision, and write
-             decisions to code/dicts/entity_overrides.csv. Human decisions
-             always go in. The remaining (unsampled) within-region Claude
-             calls go in only if the sample's precision is at least
-             ACCEPT_PRECISION (default 0.97).
+             every cross-region call, plus a random sample from each
+             within-region stratum (review_group): region_sample
+             (non-plural pairs, REVIEW_SAMPLE_N, default 200) and three
+             singular/plural strata (PLURAL_SAMPLE_N each, default 40):
+             plural_inner (plural word inside the name), plural_head_geo
+             (plural last word is a geographic feature: creek, river, ...),
+             plural_head_other (everything else). FULL_REVIEW=<group,...>
+             queues every call of those groups (use after a failed sample)
+  promote    read the filled-in queue, report each stratum's sample
+             precision, and write decisions to code/dicts/entity_overrides.csv.
+             Human decisions always go in. A stratum's unsampled Claude calls
+             go in only if its sample is fully decided and its precision is
+             at least ACCEPT_PRECISION (default 0.97).
   status     print counts
 
 Files (tijuanabox/core_data/entity_resolution/):
@@ -74,13 +78,19 @@ ACCEPT_PRECISION = float(os.environ.get("ACCEPT_PRECISION", "0.97"))
 # stay unmerged across regions instead.
 SKIP_RULES = {r.strip() for r in os.environ.get("SKIP_RULES", "cross_region_exact").split(",")
               if r.strip()}
-# Rules whose Claude merge calls are never auto-accepted: every one goes to the
-# human queue, outside the precision sample, and stays unmerged until a human
-# says merge. Singular/plural (kings_river / kings_rivers) is too often a real
-# difference (one feature vs. a collective) to take on the model's word.
-HUMAN_ONLY_RULES = {r.strip() for r in
-                    os.environ.get("HUMAN_ONLY_RULES", "plural,cross_plural").split(",")
-                    if r.strip()}
+# Singular/plural pairs are riskier than other variants (kings_river vs.
+# kings_rivers can be one feature vs. a set), and the risk depends on where the
+# plural falls, so within-region plural calls are sampled and accepted per
+# stratum (see plural_stratum) instead of pooled with the other calls.
+PLURAL_SAMPLE_N = int(os.environ.get("PLURAL_SAMPLE_N", "40"))
+PLURAL_RULES = {"plural"}
+# Strata whose sample failed: `queue` then puts every call of these in the
+# queue for full review (e.g. FULL_REVIEW=plural_head_other).
+FULL_REVIEW = {g.strip() for g in os.environ.get("FULL_REVIEW", "").split(",") if g.strip()}
+GEO_HEADS = set("""aqueduct aquifer avenue basin bay canal canyon creek dam drain
+fault flat forest formation hill island lake meadow mesa mountain nevada park
+peak pine plain range reservoir ridge river sierra slough spring street
+subarea subbasin upland valley watershed wetland zone""".split())
 SNIPPETS_PER_NAME = 2
 SNIPPET_CHARS = 160
 
@@ -315,27 +325,58 @@ def mode_collect():
 MERGE_CALLS = {"SAME", "SUBUNIT_A_OF_B", "SUBUNIT_B_OF_A"}
 
 
-def mode_queue():
-    screen = load_screen()
+def plural_stratum(a, b):
+    """Where the singular/plural difference falls: inside the name (low risk),
+    on a geographic head noun, or anywhere else."""
+    ta, tb = a.split("_"), b.split("_")
+    if len(ta) == len(tb):
+        diff = [i for i in range(len(ta)) if ta[i] != tb[i]]
+        if len(diff) == 1:
+            i = diff[0]
+            if i < len(ta) - 1:
+                return "plural_inner"
+            if min(ta[i], tb[i], key=len) in GEO_HEADS:
+                return "plural_head_geo"
+    return "plural_head_other"
+
+
+def stratum(r):
+    """review_group of a Claude merge call; within-region strata are sampled."""
+    if r["scope"] != "region":
+        return "cross_region"
+    if r["rule"] in PLURAL_RULES:
+        return plural_stratum(r["name_a"], r["name_b"])
+    return "region_sample"
+
+
+def sample_size(group):
+    return REVIEW_SAMPLE_N if group == "region_sample" else PLURAL_SAMPLE_N
+
+
+def merge_calls(screen):
     calls = screen[screen["decision"].isin(MERGE_CALLS)
                    & ~screen["rule"].isin(SKIP_RULES)].copy()
+    calls["review_group"] = [stratum(r) for _, r in calls.iterrows()]
+    return calls
+
+
+def mode_queue():
+    calls = merge_calls(load_screen())
     if calls.empty:
         print("No SAME/SUBUNIT calls to review.")
         return
     old = pd.read_csv(QUEUE, dtype=str, keep_default_na=False) if QUEUE.exists() else None
-    human_only = calls["rule"].isin(HUMAN_ONLY_RULES)
-    cross = calls[(calls["scope"] != "region") & ~human_only]
-    hum = calls[human_only]
-    region = calls[(calls["scope"] == "region") & ~human_only]
     rng = random.Random(20261214)
-    idx = list(region.index)
-    sample = set(rng.sample(idx, min(REVIEW_SAMPLE_N, len(idx))))
-    region = region.assign(in_sample=[i in sample for i in region.index])
-    # in_sample marks rows whose precision decides auto-acceptance; human-only
-    # rows are reviewed in full and never count toward it.
-    q = pd.concat([cross.assign(in_sample=True, review_group="cross_region"),
-                   region[region["in_sample"]].assign(review_group="region_sample"),
-                   hum.assign(in_sample=False, review_group="human_only")])
+    parts, summary = [], []
+    for g, rows in calls.groupby("review_group", sort=True):
+        if g == "cross_region" or g in FULL_REVIEW:   # reviewed in full
+            parts.append(rows.assign(in_sample=False))
+            summary.append(f"{g}: all {len(rows)}")
+            continue
+        pick = sorted(rng.sample(list(rows.index), min(sample_size(g), len(rows))))
+        parts.append(rows.loc[pick].assign(in_sample=True))
+        summary.append(f"{g}: {len(pick)} of {len(rows)}")
+    q = pd.concat(parts)
     q["human_decision"] = ""
     q["human_note"] = ""
     if old is not None:  # keep decisions already made
@@ -344,9 +385,7 @@ def mode_queue():
         q.loc[m, "human_decision"] = keep.loc[q.loc[m, "pair_key"], "human_decision"].values
         q.loc[m, "human_note"] = keep.loc[q.loc[m, "pair_key"], "human_note"].values
     q.to_csv(QUEUE, index=False)
-    print(f"Wrote {QUEUE}: {len(cross)} cross-region + {int(region['in_sample'].sum())} "
-          f"sampled within-region call(s) (of {len(region)}) + {len(hum)} human-only "
-          f"({', '.join(sorted(HUMAN_ONLY_RULES))}; unlabeled ones stay unmerged).\n"
+    print(f"Wrote {QUEUE} ({len(q)} rows): " + "; ".join(summary) + "\n"
           "Fill human_decision with: merge / no_merge / parent_a (A is the parent of B) / "
           "parent_b / skip")
 
@@ -406,23 +445,23 @@ def mode_promote():
         ["merge", "no_merge", "parent_a", "parent_b"])]
     new = [o for o in (human_to_override(r) for _, r in decided.iterrows()) if o]
 
-    smp = decided[(decided["scope"] == "region") & (decided["in_sample"] == "True")]
-    undecided_sample = q[(q["scope"] == "region") & (q["in_sample"] == "True") &
-                         ~q.index.isin(decided.index)]
-    if len(smp):
+    # Each within-region stratum stands or falls on its own sample.
+    calls = merge_calls(load_screen())
+    sampled = q[q["in_sample"] == "True"]
+    for g, smp_all in sampled.groupby("review_group", sort=True):
+        smp = smp_all[smp_all.index.isin(decided.index)]
+        n_open = len(smp_all) - len(smp)
+        if smp.empty:
+            print(f"{g}: sample not started ({len(smp_all)} rows); its other calls NOT accepted")
+            continue
         prec = sum(agrees(r) for _, r in smp.iterrows()) / len(smp)
-        print(f"Within-region sample: {len(smp)} decided, precision of Claude's calls = {prec:.3f}"
-              f" (threshold {ACCEPT_PRECISION}); {len(undecided_sample)} sample row(s) undecided")
-        if prec >= ACCEPT_PRECISION and undecided_sample.empty:
-            screen = load_screen()
-            rest = screen[(screen["scope"] == "region") & screen["decision"].isin(MERGE_CALLS)
-                          & ~screen["rule"].isin(SKIP_RULES | HUMAN_ONLY_RULES)
-                          & ~screen["pair_key"].isin(q["pair_key"])]
+        rest = calls[(calls["review_group"] == g) & ~calls["pair_key"].isin(q["pair_key"])]
+        ok = prec >= ACCEPT_PRECISION and n_open == 0
+        print(f"{g}: {len(smp)} decided, {n_open} undecided, precision {prec:.3f} "
+              f"(threshold {ACCEPT_PRECISION}) -> {len(rest)} unsampled call(s) "
+              + ("ACCEPTED" if ok else "NOT accepted"))
+        if ok:
             new += [o for o in (llm_to_override(r, "llm") for _, r in rest.iterrows()) if o]
-            print(f"  accepted {len(rest)} unsampled within-region Claude call(s)")
-        else:
-            print("  unsampled within-region Claude calls NOT accepted "
-                  "(finish the sample, or review them all)")
     if not new:
         print("Nothing to promote.")
         return
