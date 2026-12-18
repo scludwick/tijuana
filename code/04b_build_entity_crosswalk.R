@@ -31,11 +31,14 @@
 #   entity_resolution/alias_maps/<Region_Year>.csv               (from 04)
 #   code/dicts/*.csv, code/dicts/eng_words.rda
 #   code/dicts/entity_overrides.csv     name_a, region_a, name_b, region_b,
-#                                       decision (merge|no_merge|parent),
+#                                       decision (merge|no_merge|parent|generic),
 #                                       source (human|llm), note
 #       region_* blank = any region (within-region decision); "*" on both
 #       sides = a cross-region decision applying to every region where the
 #       names occur. decision "parent": name_a is the parent of name_b.
+#       decision "generic": name_a is not a named entity (name_b blank).
+#   Generic names are never matched, and their ids are scoped to their
+#   Region_Year (document), so they are never grouped across documents.
 # Outputs (tijuanabox/core_data/entity_resolution/):
 #   entity_crosswalk.csv     one row per (ry, entity_name)
 #   review_candidates.csv    undecided borderline pairs (input to 04c)
@@ -115,7 +118,7 @@ ov <- if (file.exists(overrides_csv)) fread(overrides_csv, colClasses = "charact
 need <- c("name_a", "region_a", "name_b", "region_b", "decision", "source", "note")
 for (cc in setdiff(need, names(ov))) ov[, (cc) := character(0)]
 ov[is.na(region_a), region_a := ""]; ov[is.na(region_b), region_b := ""]
-bad_dec <- setdiff(unique(ov$decision), c("merge", "no_merge", "parent"))
+bad_dec <- setdiff(unique(ov$decision), c("merge", "no_merge", "parent", "generic"))
 if (length(bad_dec)) stop("Unknown decision(s) in ", overrides_csv, ": ", paste(bad_dec, collapse = ", "))
 message("  overrides: ", nrow(ov), " row(s)")
 
@@ -138,6 +141,9 @@ for (R in regions) {
   nmr <- names_dt[region == R & !is.na(family)]
   if (!nrow(nmr)) next
   nmr <- prepare_names(nmr, wk, dict)
+  # "generic" overrides (a reviewer said the name is not a named entity)
+  gen_ov <- ov[decision == "generic" & region_a %in% c("", "*", R), name_a]
+  nmr[name %in% gen_ov, generic := TRUE]
   pr  <- generate_pairs(nmr, wk)
 
   auto <- pr[tier == "auto", .(a, b, rule)]
@@ -323,6 +329,18 @@ xw[is.na(region_entity_id), `:=`(
   region_canonical = entity_name, corpus_canonical = entity_name,
   match_tier = "out_of_scope", cross_tier = "out_of_scope", generic = FALSE)]
 xw[generic == TRUE, match_tier := "generic"]
+xw[!is.na(parent_name) &
+   paste(region, parent_name) %in% rn[generic == TRUE, paste(region, name)],
+   `:=`(parent_name = NA_character_, parent_region_entity_id = NA_character_,
+        parent_corpus_entity_id = NA_character_)]
+# Generics are never grouped across documents: "the project" in one plan is
+# not "the project" in another. Their ids are scoped to the Region_Year, so
+# within one plan the same generic string is still one node.
+xw[generic == TRUE, `:=`(region_entity_id = paste0(ry, "::", entity_name),
+                         corpus_entity_id = paste0(ry, "::", entity_name),
+                         parent_name = NA_character_,
+                         parent_region_entity_id = NA_character_,
+                         parent_corpus_entity_id = NA_character_)]
 xw[, canonical_label := corpus_canonical]
 xw <- xw[, .(ry, region, entity_name, entity_type, family,
              region_entity_id, corpus_entity_id, canonical_label, region_canonical,

@@ -41,7 +41,7 @@ Files (tijuanabox/core_data/entity_resolution/):
   llm_screen.csv           one row per screened pair (append-only)
   llm_batches.json         submitted batch ids + custom_id -> pair_key map
   human_review_queue.csv   fill `human_decision` with merge / no_merge /
-                           parent_a / parent_b / skip
+                           parent_a / parent_b / generic (not a named entity)
 
 Env: ANTHROPIC_API_KEY (or `ant auth login`), CLAUDE_MODEL (default
 claude-haiku-5-5), CLAUDE_EFFORT (default medium), CLOBBER=1 re-screens pairs
@@ -360,8 +360,44 @@ def merge_calls(screen):
     return calls
 
 
+# The reviewer reads the columns up to human_note; everything after is
+# bookkeeping that `promote` needs (pair_key, full region lists, raw call).
+READER_COLS = ["row", "review_group", "where", "name_a", "name_b", "claude_says",
+               "reason", "human_decision", "human_note"]
+BOOKKEEPING_COLS = ["in_sample", "scope", "rule", "decision", "confidence",
+                    "region_a", "region_b", "model", "screened_at", "pair_key"]
+GROUP_ORDER = ["region_sample", "plural_inner", "plural_head_geo",
+               "plural_head_other", "cross_region"]
+CLAUDE_SAYS = {"SAME": "same entity -> merge",
+               "SUBUNIT_B_OF_A": "B is part of A -> parent_a",
+               "SUBUNIT_A_OF_B": "A is part of B -> parent_b"}
+
+
+def where_label(r):
+    def side(regions):
+        rs = [x for x in str(regions).split(";") if x]
+        return rs[0] if len(rs) == 1 else f"{len(rs)} regions"
+    if r["scope"] == "region":
+        return r["region_a"]
+    return f"A: {side(r['region_a'])} / B: {side(r['region_b'])}"
+
+
+def reader_layout(q):
+    q = q.copy()
+    q["where"] = q.apply(where_label, axis=1)
+    q["claude_says"] = [f"{CLAUDE_SAYS.get(d, d)} ({c})"
+                        for d, c in zip(q["decision"], q["confidence"])]
+    rank = {g: i for i, g in enumerate(GROUP_ORDER)}
+    q["_g"] = q["review_group"].map(lambda g: rank.get(g, len(rank)))
+    q = q.sort_values(["_g", "name_a", "name_b"]).reset_index(drop=True)
+    q["row"] = range(1, len(q) + 1)
+    return q[READER_COLS + BOOKKEEPING_COLS]
+
+
 def mode_queue():
     calls = merge_calls(load_screen())
+    # only pairs 04b still proposes (e.g. not pairs whose names are now generic)
+    calls = calls[calls["pair_key"].isin(load_candidates()["pair_key"])]
     if calls.empty:
         print("No SAME/SUBUNIT calls to review.")
         return
@@ -384,10 +420,11 @@ def mode_queue():
         m = q["pair_key"].isin(keep.index)
         q.loc[m, "human_decision"] = keep.loc[q.loc[m, "pair_key"], "human_decision"].values
         q.loc[m, "human_note"] = keep.loc[q.loc[m, "pair_key"], "human_note"].values
+    q = reader_layout(q)
     q.to_csv(QUEUE, index=False)
     print(f"Wrote {QUEUE} ({len(q)} rows): " + "; ".join(summary) + "\n"
           "Fill human_decision with: merge / no_merge / parent_a (A is the parent of B) / "
-          "parent_b / skip")
+          "parent_b / generic")
 
 
 def regions_for_override(r):
@@ -428,6 +465,10 @@ def human_to_override(r):
     if h == "parent_b":
         return dict(base, name_a=r["name_b"], name_b=r["name_a"], decision="parent",
                     region_a=r["region_b"], region_b=r["region_a"])
+    if h == "generic":   # neither name is a named entity: one row per name
+        return [dict(base, name_a=r["name_a"], name_b="", region_b="", decision="generic"),
+                dict(base, name_a=r["name_b"], name_b="", region_a=r["region_b"],
+                     region_b="", decision="generic")]
     return None
 
 
@@ -441,9 +482,12 @@ def mode_promote():
     if not QUEUE.exists():
         sys.exit("No review queue yet; run `queue` first.")
     q = pd.read_csv(QUEUE, dtype=str, keep_default_na=False)
-    decided = q[q["human_decision"].str.strip().str.lower().isin(
-        ["merge", "no_merge", "parent_a", "parent_b"])]
-    new = [o for o in (human_to_override(r) for _, r in decided.iterrows()) if o]
+    hd = q["human_decision"].str.strip().str.lower()
+    decided = q[hd.isin(["merge", "no_merge", "parent_a", "parent_b", "generic"])]
+    new = []
+    for _, r in decided.iterrows():
+        o = human_to_override(r)
+        new += o if isinstance(o, list) else ([o] if o else [])
 
     # Each within-region stratum stands or falls on its own sample.
     calls = merge_calls(load_screen())
@@ -454,7 +498,9 @@ def mode_promote():
         if smp.empty:
             print(f"{g}: sample not started ({len(smp_all)} rows); its other calls NOT accepted")
             continue
-        prec = sum(agrees(r) for _, r in smp.iterrows()) / len(smp)
+        # "generic" rows say nothing about Claude's merge calls: not scored
+        scored = smp[smp["human_decision"].str.strip().str.lower() != "generic"]
+        prec = (sum(agrees(r) for _, r in scored.iterrows()) / len(scored)) if len(scored) else 0.0
         rest = calls[(calls["review_group"] == g) & ~calls["pair_key"].isin(q["pair_key"])]
         ok = prec >= ACCEPT_PRECISION and n_open == 0
         print(f"{g}: {len(smp)} decided, {n_open} undecided, precision {prec:.3f} "

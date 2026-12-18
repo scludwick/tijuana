@@ -168,7 +168,10 @@ token lists and blocks in `code/utils.R` ("Entity matching").
 **Never merged:** names differing in a number, letter or roman numeral
 (`section_2422`/`2642`, `regional_board_1`/`2`), a direction word
 (north/south/upper/lower), or type family (organization vs. place vs. law);
-generic referents (`project`, `we`, `region`, `county`, `participating_agencies`).
+generic referents (`project`, `we`, `region`, `county`, `participating_agencies`,
+and names opening with an indefinite word such as `an_area_of_interest`). Generic
+names keep one node per plan: their ids are scoped to the Region_Year
+(`Region_01_2013::project`), so they are never grouped across plans.
 Clusters with two different dictionary entities, an override `no_merge` pair,
 or more than `XWALK_MAX_CLUSTER` (25) members are broken up (`cluster_log.csv`).
 
@@ -180,7 +183,7 @@ python3 code/04c_llm_screen_candidates.py pilot 50   # read the reasons first
 python3 code/04c_llm_screen_candidates.py submit     # then the rest, as a batch
 python3 code/04c_llm_screen_candidates.py collect    # once the batch has ended
 python3 code/04c_llm_screen_candidates.py queue      # -> human_review_queue.csv
-#   fill human_decision: merge / no_merge / parent_a / parent_b / skip
+#   fill human_decision: merge / no_merge / parent_a / parent_b / generic / skip
 python3 code/04c_llm_screen_candidates.py promote    # -> code/dicts/entity_overrides.csv
 ./code/run_pipeline.sh 04b 04d 05                    # apply
 ```

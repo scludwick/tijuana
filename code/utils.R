@@ -444,7 +444,16 @@ GENERIC_TOKENS <- c(
   "responsible", "other", "all", "various", "each", "such", "said", "this",
   "these", "those", "its", "their", "integrated", "water", "management",
   "planning", "federal", "municipal", "special", "nonprofit", "non", "profit",
-  "tribal", "appropriate")
+  "tribal", "appropriate",
+  # common nouns that pick out no particular body ("area of interest",
+  # "interested parties", "water supplier", "health officer")
+  "interest", "interests", "interested", "party", "parties", "supplier",
+  "suppliers", "worksheet", "worksheets", "officer", "officers", "designated")
+
+# A name that opens with an indefinite article or quantifier is a common-noun
+# phrase in the plan's own text ("an Area of Interest", "a Designated
+# Committee", "an IRWMP update"), so it is generic whatever follows.
+INDEFINITE_LEADS <- c("a", "an", "another", "any", "some", "every", "each")
 
 # Words that describe what kind of body something is but do not identify
 # which one. A name is "distinctive" (eligible for cross-region linking) only
@@ -535,12 +544,17 @@ hard_block <- function(ta, tb, fa = NA, fb = NA) {
   NA_character_
 }
 
-# A name is generic when every content token is in GENERIC_TOKENS and it has
-# no identifier token. Dictionary surfaces ("state_water_board") are never
+# A name is generic when it opens with an indefinite article (see
+# INDEFINITE_LEADS; a following single letter is an initial, "a_j_smith", and
+# does not count), or when every content token is in GENERIC_TOKENS and it
+# has no identifier token. Dictionary surfaces ("state_water_board") are never
 # generic: the caller passes them in `dict_keys`.
 is_generic_name <- function(keys, dict_keys = character(0)) {
   vapply(seq_along(keys), function(i) {
     t <- name_tokens(keys[i])[[1]]
+    if (keys[i] %in% dict_keys) return(FALSE)
+    if (length(t) > 1L && t[1] %in% INDEFINITE_LEADS && nchar(t[2]) > 1L)
+      return(TRUE)
     t <- t[!t %in% .MATCH_FUNCTION_WORDS]
     length(t) > 0L && !any(is_id_token(t)) && all(t %in% GENERIC_TOKENS) &&
       !keys[i] %in% dict_keys
